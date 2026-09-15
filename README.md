@@ -27,7 +27,7 @@ Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`.
 ./mvnw spring-boot:run
 ```
 
-Then open <http://localhost:8080>.
+Then open <http://localhost:8001>.
 
 On the first run against an empty database the application seeds six labs (30 scenarios)
 and two demo accounts:
@@ -47,7 +47,7 @@ never overwrites existing data, so labs edited by an administrator survive a res
 | Property | Default | Notes |
 | --- | --- | --- |
 | `spring.mongodb.uri` | `mongodb://localhost:27017/cssim` | Override with `MONGODB_URI`. Note Boot 4 renamed this from `spring.data.mongodb.uri`, which is now ignored |
-| `server.port` | `8080` | Override with `PORT` |
+| `server.port` | `8001` | Override with `PORT` |
 | `cssim.seed.enabled` | `true` | First-run demo data |
 
 ### Tests

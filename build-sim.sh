@@ -49,5 +49,5 @@ if [ $STATUS -ne 0 ]; then
 fi
 
 echo
-echo "Build complete. Start the server and open http://localhost:8080/sim/index.html"
+echo "Build complete. Start the server and open http://localhost:8001/sim/index.html"
 du -sh "$OUTPUT" 2>/dev/null || true

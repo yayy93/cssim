@@ -14,7 +14,7 @@ namespace Cssim.Sim
     public class ApiClient : MonoBehaviour
     {
         /// <summary>Used when running in the editor, where there is no hosting page.</summary>
-        public const string EditorFallbackOrigin = "http://localhost:8080";
+        public const string EditorFallbackOrigin = "http://localhost:8001";
 
         private string origin;
 
