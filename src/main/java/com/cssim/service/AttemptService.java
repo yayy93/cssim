@@ -1,0 +1,175 @@
+package com.cssim.service;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.cssim.exception.BadRequestException;
+import com.cssim.exception.ForbiddenException;
+import com.cssim.exception.NotFoundException;
+import com.cssim.model.AnswerOption;
+import com.cssim.model.Attempt;
+import com.cssim.model.AttemptStatus;
+import com.cssim.model.Lab;
+import com.cssim.model.Role;
+import com.cssim.model.Scenario;
+import com.cssim.model.UserResponse;
+import com.cssim.repository.AttemptRepository;
+import com.cssim.web.dto.AttemptResultDto;
+import com.cssim.web.dto.FeedbackDto;
+import com.cssim.web.dto.ReviewItemDto;
+
+/**
+ * Drives one run through a lab: starting it, grading each answer, and closing it out.
+ */
+@Service
+public class AttemptService {
+
+    private final AttemptRepository attemptRepository;
+
+    private final LabService labService;
+
+    private final ScoringService scoringService;
+
+    public AttemptService(AttemptRepository attemptRepository, LabService labService,
+            ScoringService scoringService) {
+        this.attemptRepository = attemptRepository;
+        this.labService = labService;
+        this.scoringService = scoringService;
+    }
+
+    /**
+     * FR-4. Starting a lab the user already has open resumes that attempt rather than
+     * creating a second one, which is what makes the "exit and come back" flow work.
+     */
+    public Attempt start(String userId, String labId) {
+        Lab lab = labService.requireLab(labId);
+        List<Scenario> scenarios = labService.scenariosFor(labId);
+        if (scenarios.isEmpty()) {
+            throw new BadRequestException("This lab has no scenarios yet.");
+        }
+
+        return attemptRepository.findFirstByUserIdAndLabIdAndStatus(userId, labId, AttemptStatus.IN_PROGRESS)
+                .orElseGet(() -> attemptRepository.save(
+                        new Attempt(userId, lab, scoringService.maxScore(scenarios), scenarios.size())));
+    }
+
+    /** FR-6 through FR-9: grade one answer, store it, and hand back the feedback. */
+    public FeedbackDto submitResponse(String attemptId, String userId, String scenarioId, String selectedOptionId) {
+        Attempt attempt = requireOwnedAttempt(attemptId, userId, Role.USER);
+
+        if (attempt.getStatus() == AttemptStatus.COMPLETED) {
+            throw new BadRequestException("This attempt is already complete.");
+        }
+        if (attempt.hasAnswered(scenarioId)) {
+            throw new BadRequestException("You have already answered this scenario.");
+        }
+
+        Scenario scenario = labService.requireScenario(scenarioId);
+        if (!scenario.getLabId().equals(attempt.getLabId())) {
+            throw new BadRequestException("That scenario is not part of this lab.");
+        }
+
+        ScoringService.Grade grade = scoringService.grade(scenario, selectedOptionId);
+
+        attempt.getResponses().add(new UserResponse(scenarioId, selectedOptionId, grade.correct(),
+                grade.pointsAwarded()));
+        attempt.setScore(scoringService.totalScore(attempt.getResponses()));
+        attemptRepository.save(attempt);
+
+        return new FeedbackDto(
+                grade.correct(),
+                grade.pointsAwarded(),
+                grade.correctOptionId(),
+                grade.explanation(),
+                attempt.getScore(),
+                attempt.getResponses().size(),
+                attempt.getTotalScenarios(),
+                attempt.getResponses().size() >= attempt.getTotalScenarios());
+    }
+
+    /** FR-9 and FR-10: close the attempt and persist the final score. */
+    public AttemptResultDto complete(String attemptId, String userId) {
+        Attempt attempt = requireOwnedAttempt(attemptId, userId, Role.USER);
+
+        if (attempt.getStatus() != AttemptStatus.COMPLETED) {
+            attempt.setScore(scoringService.totalScore(attempt.getResponses()));
+            attempt.setStatus(AttemptStatus.COMPLETED);
+            attempt.setCompletionTime(Instant.now());
+            attemptRepository.save(attempt);
+        }
+
+        return buildResult(attempt);
+    }
+
+    public Attempt requireOwnedAttempt(String attemptId, String userId, Role callerRole) {
+        Attempt attempt = attemptRepository.findById(attemptId)
+                .orElseThrow(() -> new NotFoundException("Attempt not found: " + attemptId));
+
+        if (callerRole != Role.ADMIN && !attempt.getUserId().equals(userId)) {
+            throw new ForbiddenException("This attempt belongs to another user.");
+        }
+        return attempt;
+    }
+
+    /** Builds the end-of-lab summary, pairing each answer with its scenario for review. */
+    public AttemptResultDto buildResult(Attempt attempt) {
+        Map<String, Scenario> scenariosById = labService.scenariosFor(attempt.getLabId()).stream()
+                .collect(Collectors.toMap(Scenario::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
+
+        List<ReviewItemDto> review = new ArrayList<>();
+        for (UserResponse response : attempt.getResponses()) {
+            Scenario scenario = scenariosById.get(response.getScenarioId());
+            if (scenario == null) {
+                // The scenario was removed by an administrator after the attempt was taken.
+                review.add(new ReviewItemDto(response.getScenarioId(), "(scenario removed)", null, null,
+                        response.isCorrect(), response.getPointsAwarded(), null));
+                continue;
+            }
+            review.add(new ReviewItemDto(
+                    scenario.getId(),
+                    scenario.getTitle(),
+                    optionText(scenario, response.getSelectedOptionId()),
+                    optionText(scenario, correctOptionId(scenario)),
+                    response.isCorrect(),
+                    response.getPointsAwarded(),
+                    scenario.getExplanation()));
+        }
+
+        int percentage = scoringService.percentage(attempt.getScore(), attempt.getMaxScore());
+        return new AttemptResultDto(
+                attempt.getId(),
+                attempt.getLabId(),
+                attempt.getLabTitle(),
+                attempt.getScore(),
+                attempt.getMaxScore(),
+                percentage,
+                scoringService.performanceBand(percentage),
+                attempt.correctCount(),
+                attempt.getTotalScenarios(),
+                attempt.getCompletionTime(),
+                review);
+    }
+
+    private String correctOptionId(Scenario scenario) {
+        AnswerOption correct = scenario.correctOption();
+        return correct == null ? null : correct.getId();
+    }
+
+    private String optionText(Scenario scenario, String optionId) {
+        if (optionId == null) {
+            return null;
+        }
+        return scenario.getOptions().stream()
+                .filter(o -> o.getId().equals(optionId))
+                .map(AnswerOption::getText)
+                .findFirst()
+                .orElse(null);
+    }
+}

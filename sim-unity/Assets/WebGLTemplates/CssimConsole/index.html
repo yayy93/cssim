@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #070a18; }
+    body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eaeeff; }
+
+    #unity-container { position: fixed; inset: 0; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #070a18; }
+
+    #unity-loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px;
+                     justify-items: center; background: #070a18; transition: opacity .4s; }
+    #unity-loading.hidden { opacity: 0; pointer-events: none; }
+    .brand { font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: #9d8bff; font-weight: 700; }
+    .sub { color: #9aa5c8; font-size: 13px; }
+    #bar { width: 320px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; }
+    #bar > i { display: block; height: 100%; width: 0;
+               background: linear-gradient(90deg, #8f6dff, #5b8cff 45%, #35dcee); transition: width .2s; }
+
+    #back { position: fixed; bottom: 14px; left: 14px; z-index: 5; padding: 8px 16px; border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #eaeeff;
+            font: inherit; text-decoration: none; backdrop-filter: blur(14px); }
+    #back:hover { background: rgba(255,255,255,.14); }
+
+    #unity-warning { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 6; }
+    #unity-warning > div { margin: 4px; padding: 10px 16px; border-radius: 10px; background: #351a18; color: #ff9c92; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+  </div>
+
+  <a id="back" href="/">&larr; Dashboard</a>
+
+  <div id="unity-loading">
+    <div class="brand">CSSIM Security Operations</div>
+    <div id="bar"><i></i></div>
+    <div class="sub" id="unity-loading-text">Loading console...</div>
+  </div>
+
+  <div id="unity-warning"></div>
+
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var loading = document.querySelector("#unity-loading");
+    var fill = document.querySelector("#bar > i");
+    var loadingText = document.querySelector("#unity-loading-text");
+    var warningBox = document.querySelector("#unity-warning");
+
+    function showBanner(message, type) {
+      var div = document.createElement("div");
+      div.textContent = message;
+      warningBox.appendChild(div);
+      if (type === "warning") { setTimeout(function () { div.remove(); }, 6000); }
+    }
+
+    var config = {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: showBanner,
+      // Render at the device's real resolution so the console text stays legible.
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: window.devicePixelRatio || 1
+    };
+
+    createUnityInstance(canvas, config, function (progress) {
+      fill.style.width = (progress * 100) + "%";
+      loadingText.textContent = progress < 1 ? "Loading console..." : "Starting...";
+    }).then(function () {
+      loading.classList.add("hidden");
+      setTimeout(function () { loading.style.display = "none"; }, 400);
+    }).catch(function (error) {
+      loadingText.textContent = "Failed to start: " + error;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,822 @@
+/* Cybersecurity Training Simulator - browser client.
+   Plain ES modules-free JavaScript so it runs from the Spring Boot static folder
+   with no build step. */
+
+(() => {
+  'use strict';
+
+  const state = {
+    user: null,
+    labs: [],
+    attempt: null,
+    scenarios: [],
+    index: 0,
+    answered: false,
+    adminLabId: null,
+    simAvailable: false,
+  };
+
+  // ---------------------------------------------------------------- helpers
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  /** Creates an element, optionally with class, text, and attributes. */
+  function el(tag, options = {}, children = []) {
+    const node = document.createElement(tag);
+    if (options.className) node.className = options.className;
+    if (options.text != null) node.textContent = options.text;
+    Object.entries(options.attrs || {}).forEach(([k, v]) => {
+      if (v != null && v !== false) node.setAttribute(k, v === true ? '' : v);
+    });
+    children.forEach((child) => child && node.appendChild(child));
+    return node;
+  }
+
+  class ApiError extends Error {
+    constructor(status, body) {
+      super((body && body.message) || `Request failed (${status})`);
+      this.status = status;
+      this.fieldErrors = (body && body.fieldErrors) || {};
+    }
+  }
+
+  async function api(path, { method = 'GET', body } = {}) {
+    const response = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+    if (response.status === 204) return null;
+
+    let payload = null;
+    const text = await response.text();
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch (_) {
+        payload = { message: text };
+      }
+    }
+
+    if (!response.ok) throw new ApiError(response.status, payload);
+    return payload;
+  }
+
+  let toastTimer = null;
+  function toast(message) {
+    const node = $('#toast');
+    node.textContent = message;
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 3200);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    return new Date(iso).toLocaleString(undefined, {
+      dateStyle: 'medium', timeStyle: 'short',
+    });
+  }
+
+  /** Sends the user back to sign-in when the session has expired. */
+  function handleError(error) {
+    if (error instanceof ApiError && error.status === 401) {
+      state.user = null;
+      showView('auth');
+      toast('Your session expired. Please sign in again.');
+      return;
+    }
+    toast(error.message || 'Something went wrong.');
+  }
+
+  // ---------------------------------------------------------------- views
+
+  function showView(name) {
+    $$('.view').forEach((view) => { view.hidden = view.id !== `view-${name}`; });
+    $$('.nav-link').forEach((link) => link.classList.toggle('is-active', link.dataset.view === name));
+
+    const signedIn = Boolean(state.user);
+    $('#nav').hidden = !signedIn;
+    $('#user-chip').hidden = !signedIn;
+    $('#nav-admin').hidden = !signedIn || state.user.role !== 'ADMIN';
+    window.scrollTo(0, 0);
+  }
+
+  function setSession(user) {
+    state.user = user;
+    if (user) {
+      $('#user-name').textContent = user.username;
+      $('#user-role').textContent = user.role;
+    }
+  }
+
+  // ---------------------------------------------------------------- auth
+
+  function bindAuth() {
+    $$('.tab').forEach((tab) => tab.addEventListener('click', () => {
+      $$('.tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+      $('#login-form').hidden = tab.dataset.tab !== 'login';
+      $('#register-form').hidden = tab.dataset.tab !== 'register';
+    }));
+
+    $('#login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      const errorNode = $('#login-error');
+      errorNode.hidden = true;
+      try {
+        const user = await api('/api/auth/login', { method: 'POST', body: data });
+        setSession(user);
+        event.target.reset();
+        await openLabs();
+      } catch (error) {
+        errorNode.textContent = error.message;
+        errorNode.hidden = false;
+      }
+    });
+
+    $('#register-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target));
+      const errorNode = $('#register-error');
+      errorNode.hidden = true;
+      try {
+        await api('/api/auth/register', { method: 'POST', body: data });
+        const user = await api('/api/auth/login', {
+          method: 'POST',
+          body: { username: data.username, password: data.password },
+        });
+        setSession(user);
+        event.target.reset();
+        toast('Account created. Welcome.');
+        await openLabs();
+      } catch (error) {
+        const fields = Object.values(error.fieldErrors || {});
+        errorNode.textContent = fields.length ? `${error.message} ${fields.join(' ')}` : error.message;
+        errorNode.hidden = false;
+      }
+    });
+
+    $('#logout-btn').addEventListener('click', async () => {
+      try {
+        await api('/api/auth/logout', { method: 'POST' });
+      } catch (_) {
+        // Signing out locally matters more than the response.
+      }
+      setSession(null);
+      showView('auth');
+    });
+  }
+
+  // ---------------------------------------------------------------- labs
+
+  async function openLabs() {
+    try {
+      state.labs = await api('/api/labs');
+      await detectSimulation();
+      renderLabs();
+      showView('labs');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  /** The Unity build is optional, so only offer it when it has actually been built. */
+  async function detectSimulation() {
+    try {
+      const response = await fetch('/sim/index.html', { method: 'HEAD', credentials: 'same-origin' });
+      state.simAvailable = response.ok;
+    } catch (_) {
+      state.simAvailable = false;
+    }
+  }
+
+  function renderLabs() {
+    renderSimLauncher();
+
+    const grid = $('#lab-grid');
+    grid.replaceChildren();
+
+    if (!state.labs.length) {
+      grid.appendChild(el('p', { className: 'empty', text: 'No labs have been published yet.' }));
+      return;
+    }
+
+    state.labs.forEach((lab) => {
+      const start = el('button', { className: 'btn btn-primary', text: 'Start lab' });
+      start.addEventListener('click', () => startLab(lab.id));
+
+      const actions = el('div', { className: 'row-actions card-actions' }, [start]);
+
+      grid.appendChild(el('article', { className: 'lab-card' }, [
+        el('div', { className: 'lab-tags' }, [
+          el('span', { className: `tag tag-${lab.difficulty}`, text: lab.difficulty }),
+          el('span', { className: 'tag', text: lab.category }),
+        ]),
+        el('h3', { text: lab.title }),
+        el('p', { text: lab.description }),
+        el('p', {
+          className: 'hint',
+          text: `${lab.scenarioCount} scenario${lab.scenarioCount === 1 ? '' : 's'} - ${lab.totalPoints} points`,
+        }),
+        actions,
+      ]));
+    });
+  }
+
+  /** The Unity escape run draws on every lab, so it is launched once rather than per card. */
+  function renderSimLauncher() {
+    const host = $('#sim-launcher');
+    host.replaceChildren();
+    host.hidden = !state.simAvailable;
+    if (!state.simAvailable) return;
+
+    const play = el('button', { className: 'btn btn-primary', text: 'Play the escape run' });
+    play.addEventListener('click', () => { window.location.href = '/sim/index.html'; });
+
+    const console_ = el('button', { className: 'btn btn-small', text: 'SOC console' });
+    console_.title = 'The seated operations console, which walks one lab at a time';
+    console_.addEventListener('click', () => { window.location.href = '/sim/index.html?mode=console'; });
+
+    host.appendChild(el('div', { className: 'sim-card' }, [
+      el('div', {}, [
+        el('h3', { text: 'Firewall Escape' }),
+        el('p', {
+          className: 'hint',
+          text: 'Three maze floors and a boss. Find the key, breach the firewall, and answer '
+            + 'a security question at every barrier. 3 lives, 100 points per correct answer.',
+        }),
+      ]),
+      el('div', { className: 'row-actions' }, [play, console_]),
+    ]));
+  }
+
+  // ---------------------------------------------------------------- lab runner
+
+  async function startLab(labId) {
+    try {
+      const [attempt, scenarios] = await Promise.all([
+        api('/api/attempts', { method: 'POST', body: { labId } }),
+        api(`/api/labs/${labId}/scenarios`),
+      ]);
+
+      state.attempt = attempt;
+      state.scenarios = scenarios;
+      // Resuming: the server already knows how many scenarios were answered.
+      state.index = Math.min(attempt.answeredCount, scenarios.length - 1);
+      if (attempt.answeredCount >= scenarios.length) {
+        return finishLab();
+      }
+      if (attempt.answeredCount > 0) {
+        toast(`Resuming at scenario ${attempt.answeredCount + 1}.`);
+      }
+      renderScenario();
+      showView('lab');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  function renderScenario() {
+    const scenario = state.scenarios[state.index];
+    state.answered = false;
+
+    $('#lab-title').textContent = state.attempt.labTitle;
+    $('#lab-position').textContent = `Scenario ${state.index + 1} of ${state.scenarios.length}`;
+    $('#lab-score').textContent = state.attempt.score;
+    $('#lab-progress').style.width = `${(state.index / state.scenarios.length) * 100}%`;
+
+    $('#scenario-title').textContent = scenario.title;
+    $('#scenario-text').textContent = scenario.scenarioText;
+
+    const evidence = $('#scenario-evidence');
+    evidence.replaceChildren();
+    evidence.hidden = !scenario.evidence.length;
+    scenario.evidence.forEach((item) => {
+      evidence.appendChild(el('div', { className: 'evidence-row' }, [
+        el('div', { className: 'evidence-label', text: item.label }),
+        el('div', { className: 'evidence-value', text: item.value }),
+      ]));
+    });
+
+    const options = $('#scenario-options');
+    options.className = 'options';
+    options.replaceChildren();
+    scenario.options.forEach((option) => {
+      const input = el('input', {
+        attrs: { type: 'radio', name: 'answer', value: option.id, id: `opt-${option.id}` },
+      });
+      options.appendChild(el('label', {
+        className: 'option',
+        attrs: { 'data-option': option.id },
+      }, [input, el('span', { text: option.text })]));
+    });
+
+    $('#feedback').hidden = true;
+    $('#answer-form').hidden = false;
+    $('#submit-answer').hidden = false;
+    $('#submit-answer').disabled = false;
+  }
+
+  function bindRunner() {
+    $('#answer-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (state.answered) return;
+
+      const selected = $('#scenario-options input:checked');
+      if (!selected) {
+        toast('Choose an answer first.');
+        return;
+      }
+
+      $('#submit-answer').disabled = true;
+      try {
+        const feedback = await api(`/api/attempts/${state.attempt.id}/responses`, {
+          method: 'POST',
+          body: { scenarioId: state.scenarios[state.index].id, selectedOptionId: selected.value },
+        });
+        showFeedback(feedback, selected.value);
+      } catch (error) {
+        $('#submit-answer').disabled = false;
+        handleError(error);
+      }
+    });
+
+    $('#next-scenario').addEventListener('click', async () => {
+      if (state.index + 1 >= state.scenarios.length) {
+        await finishLab();
+        return;
+      }
+      state.index += 1;
+      renderScenario();
+    });
+
+    $('#exit-lab').addEventListener('click', () => {
+      toast('Progress saved. You can resume this lab later.');
+      openLabs();
+    });
+  }
+
+  function showFeedback(feedback, selectedOptionId) {
+    state.answered = true;
+    state.attempt.score = feedback.runningScore;
+    $('#lab-score').textContent = feedback.runningScore;
+    $('#lab-progress').style.width = `${(feedback.answeredCount / feedback.totalScenarios) * 100}%`;
+
+    const options = $('#scenario-options');
+    options.classList.add('is-locked');
+    options.querySelectorAll('input').forEach((input) => { input.disabled = true; });
+    options.querySelectorAll('.option').forEach((label) => {
+      const id = label.dataset.option;
+      if (id === feedback.correctOptionId) label.classList.add('is-correct');
+      else if (id === selectedOptionId) label.classList.add('is-wrong');
+    });
+
+    const verdict = $('#feedback-verdict');
+    verdict.className = `feedback-verdict ${feedback.correct ? 'ok' : 'bad'}`;
+    verdict.textContent = feedback.correct
+      ? `Correct - ${feedback.pointsAwarded} points`
+      : 'Not quite - 0 points';
+
+    $('#feedback-text').textContent = feedback.explanation || '';
+    $('#next-scenario').textContent = feedback.answeredCount >= feedback.totalScenarios
+      ? 'See results'
+      : 'Next scenario';
+    $('#submit-answer').hidden = true;
+    $('#feedback').hidden = false;
+    $('#feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function finishLab() {
+    try {
+      const result = await api(`/api/attempts/${state.attempt.id}/complete`, { method: 'POST' });
+      renderResult(result);
+      showView('result');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  function renderResult(result) {
+    $('#result-title').textContent = `${result.labTitle} - complete`;
+    $('#result-percent').textContent = `${result.percentage}%`;
+    $('#result-band').textContent = result.performanceBand;
+    $('#result-points').textContent = `${result.score} / ${result.maxScore}`;
+    $('#result-correct').textContent = `${result.correctCount} / ${result.totalScenarios}`;
+
+    const review = $('#result-review');
+    review.replaceChildren();
+    result.review.forEach((item) => {
+      const children = [
+        el('h3', { text: item.title }),
+        el('p', { className: 'review-answer', text: `Your answer: ${item.selectedOptionText || '-'}` }),
+      ];
+      if (!item.correct) {
+        children.push(el('p', { className: 'review-answer', text: `Correct answer: ${item.correctOptionText || '-'}` }));
+      }
+      if (item.explanation) children.push(el('p', { text: item.explanation }));
+
+      review.appendChild(el('li', {}, [
+        el('div', { className: `review-item ${item.correct ? 'ok' : 'bad'}` }, children),
+      ]));
+    });
+  }
+
+  // ---------------------------------------------------------------- progress
+
+  async function openProgress() {
+    try {
+      const progress = await api('/api/users/me/progress');
+      renderProgress(progress);
+      showView('progress');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  function renderProgress(progress) {
+    const stats = $('#progress-stats');
+    stats.replaceChildren();
+    [
+      ['Labs completed', progress.labsCompleted],
+      ['Attempts', progress.totalAttempts],
+      ['Best points', `${progress.totalScore} / ${progress.totalPossible}`],
+      ['Average', `${progress.averagePercentage}%`],
+      ['Standing', progress.performanceBand],
+    ].forEach(([label, value]) => {
+      stats.appendChild(el('div', { className: 'stat' }, [
+        el('div', { className: 'stat-value', text: String(value) }),
+        el('div', { className: 'stat-label', text: label }),
+      ]));
+    });
+
+    const labsBody = $('#progress-labs tbody');
+    labsBody.replaceChildren();
+    if (!progress.labProgress.length) {
+      labsBody.appendChild(el('tr', {}, [
+        el('td', { className: 'empty', text: 'No completed labs yet.', attrs: { colspan: 5 } }),
+      ]));
+    }
+    progress.labProgress.forEach((lab) => {
+      labsBody.appendChild(el('tr', {}, [
+        el('td', { text: lab.labTitle }),
+        el('td', { text: String(lab.attempts) }),
+        el('td', { text: `${lab.bestScore} / ${lab.maxScore}` }),
+        el('td', { text: `${lab.bestPercentage}%` }),
+        el('td', { text: formatDate(lab.lastCompletedAt) }),
+      ]));
+    });
+
+    const attemptsBody = $('#progress-attempts tbody');
+    attemptsBody.replaceChildren();
+    if (!progress.recentAttempts.length) {
+      attemptsBody.appendChild(el('tr', {}, [
+        el('td', { className: 'empty', text: 'No attempts yet.', attrs: { colspan: 5 } }),
+      ]));
+    }
+    progress.recentAttempts.forEach((attempt) => {
+      const action = el('button', {
+        className: 'btn btn-small',
+        text: attempt.status === 'COMPLETED' ? 'Review' : 'Resume',
+      });
+      action.addEventListener('click', () => {
+        if (attempt.status === 'COMPLETED') reviewAttempt(attempt.id);
+        else startLab(attempt.labId);
+      });
+
+      attemptsBody.appendChild(el('tr', {}, [
+        el('td', { text: attempt.labTitle }),
+        el('td', { text: attempt.status === 'COMPLETED' ? 'Completed' : 'In progress' }),
+        el('td', { text: `${attempt.score} / ${attempt.maxScore}` }),
+        el('td', { text: formatDate(attempt.startTime) }),
+        el('td', {}, [action]),
+      ]));
+    });
+  }
+
+  async function reviewAttempt(attemptId) {
+    try {
+      const result = await api(`/api/attempts/${attemptId}/result`);
+      renderResult(result);
+      showView('result');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  // ---------------------------------------------------------------- admin
+
+  async function openAdmin() {
+    try {
+      state.labs = await api('/api/labs');
+      renderAdminList();
+      showView('admin');
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  function renderAdminList() {
+    const list = $('#admin-lab-list');
+    list.replaceChildren();
+    state.labs.forEach((lab) => {
+      const button = el('button', { className: state.adminLabId === lab.id ? 'is-active' : '' }, [
+        el('strong', { text: lab.title }),
+        el('small', { text: `${lab.scenarioCount} scenarios - ${lab.difficulty}` }),
+      ]);
+      button.addEventListener('click', () => openAdminLab(lab.id));
+      list.appendChild(el('li', {}, [button]));
+    });
+  }
+
+  function labForm(lab, onSubmit) {
+    const form = el('form', { className: 'form' });
+    const value = lab || { title: '', description: '', difficulty: 'BEGINNER', category: '', displayOrder: state.labs.length + 1 };
+
+    form.appendChild(field('Title', 'title', value.title));
+    form.appendChild(fieldTextarea('Description', 'description', value.description));
+
+    const row = el('div', { className: 'field-row' });
+    row.appendChild(fieldSelect('Difficulty', 'difficulty', ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'], value.difficulty));
+    row.appendChild(field('Category', 'category', value.category));
+    form.appendChild(row);
+    form.appendChild(field('Display order', 'displayOrder', value.displayOrder, 'number'));
+
+    const actions = el('div', { className: 'row-actions' }, [
+      el('button', { className: 'btn btn-primary', text: lab ? 'Save changes' : 'Create lab', attrs: { type: 'submit' } }),
+    ]);
+    form.appendChild(actions);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      data.displayOrder = Number(data.displayOrder) || 0;
+      onSubmit(data);
+    });
+    return form;
+  }
+
+  function field(label, name, value, type = 'text') {
+    return el('div', { className: 'field' }, [
+      el('label', {}, [
+        el('span', { text: label }),
+        el('input', { attrs: { name, type, value: value ?? '', required: true } }),
+      ]),
+    ]);
+  }
+
+  function fieldTextarea(label, name, value) {
+    const textarea = el('textarea', { attrs: { name, required: true } });
+    textarea.value = value ?? '';
+    return el('div', { className: 'field' }, [el('label', {}, [el('span', { text: label }), textarea])]);
+  }
+
+  function fieldSelect(label, name, values, selected) {
+    const select = el('select', { attrs: { name } });
+    values.forEach((v) => {
+      const option = el('option', { text: v, attrs: { value: v } });
+      if (v === selected) option.selected = true;
+      select.appendChild(option);
+    });
+    return el('div', { className: 'field' }, [el('label', {}, [el('span', { text: label }), select])]);
+  }
+
+  function showNewLabForm() {
+    state.adminLabId = null;
+    renderAdminList();
+    const detail = $('#admin-detail');
+    detail.replaceChildren(el('h2', { text: 'New lab' }));
+    detail.appendChild(labForm(null, async (data) => {
+      try {
+        const created = await api('/api/admin/labs', { method: 'POST', body: data });
+        toast('Lab created.');
+        state.labs = await api('/api/labs');
+        openAdminLab(created.id);
+      } catch (error) {
+        handleError(error);
+      }
+    }));
+  }
+
+  async function openAdminLab(labId) {
+    state.adminLabId = labId;
+    renderAdminList();
+    try {
+      const [lab, scenarios] = await Promise.all([
+        api(`/api/labs/${labId}`),
+        api(`/api/admin/labs/${labId}/scenarios`),
+      ]);
+      renderAdminDetail(lab, scenarios);
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  function renderAdminDetail(lab, scenarios) {
+    const detail = $('#admin-detail');
+    detail.replaceChildren(el('h2', { text: 'Edit lab' }));
+
+    detail.appendChild(labForm(lab, async (data) => {
+      try {
+        await api(`/api/admin/labs/${lab.id}`, { method: 'PUT', body: data });
+        toast('Lab saved.');
+        state.labs = await api('/api/labs');
+        renderAdminList();
+      } catch (error) {
+        handleError(error);
+      }
+    }));
+
+    const deleteBtn = el('button', { className: 'btn btn-danger btn-small', text: 'Delete this lab' });
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm(`Delete "${lab.title}" and all of its scenarios?`)) return;
+      try {
+        await api(`/api/admin/labs/${lab.id}`, { method: 'DELETE' });
+        toast('Lab deleted.');
+        state.adminLabId = null;
+        state.labs = await api('/api/labs');
+        renderAdminList();
+        $('#admin-detail').replaceChildren(el('p', { className: 'empty', text: 'Select a lab to edit.' }));
+      } catch (error) {
+        handleError(error);
+      }
+    });
+    detail.appendChild(deleteBtn);
+
+    detail.appendChild(el('h2', { text: `Scenarios (${scenarios.length})` }));
+    scenarios.forEach((scenario) => {
+      const edit = el('button', { className: 'btn btn-small', text: 'Edit' });
+      edit.addEventListener('click', () => showScenarioForm(lab, scenario));
+
+      const remove = el('button', { className: 'btn btn-small btn-danger', text: 'Delete' });
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Delete scenario "${scenario.title}"?`)) return;
+        try {
+          await api(`/api/admin/labs/${lab.id}/scenarios/${scenario.id}`, { method: 'DELETE' });
+          toast('Scenario deleted.');
+          openAdminLab(lab.id);
+        } catch (error) {
+          handleError(error);
+        }
+      });
+
+      detail.appendChild(el('div', { className: 'scenario-admin-item' }, [
+        el('span', { text: `${scenario.orderIndex}. ${scenario.title}` }),
+        el('div', { className: 'row-actions' }, [edit, remove]),
+      ]));
+    });
+
+    const add = el('button', { className: 'btn btn-primary', text: 'Add scenario' });
+    add.addEventListener('click', () => showScenarioForm(lab, null, scenarios.length + 1));
+    detail.appendChild(el('div', { className: 'row-actions' }, [add]));
+  }
+
+  function showScenarioForm(lab, scenario, nextOrder = 1) {
+    const detail = $('#admin-detail');
+    detail.replaceChildren(el('h2', { text: scenario ? 'Edit scenario' : 'New scenario' }));
+
+    const value = scenario || {
+      orderIndex: nextOrder, type: 'MULTIPLE_CHOICE', title: '', scenarioText: '',
+      evidence: [], explanation: '', points: 10,
+      options: [{ text: '', correct: true }, { text: '', correct: false }],
+    };
+
+    const form = el('form', { className: 'form' });
+    form.appendChild(field('Title', 'title', value.title));
+    form.appendChild(fieldTextarea('Scenario text', 'scenarioText', value.scenarioText));
+
+    const row = el('div', { className: 'field-row' });
+    row.appendChild(fieldSelect('Type', 'type',
+      ['PHISHING_EMAIL', 'URL_INSPECTION', 'LOG_ANALYSIS', 'POLICY_DECISION', 'MULTIPLE_CHOICE'], value.type));
+    row.appendChild(field('Points', 'points', value.points, 'number'));
+    form.appendChild(row);
+    form.appendChild(field('Order', 'orderIndex', value.orderIndex, 'number'));
+
+    // Evidence rows (label / value pairs shown in the grey panel).
+    form.appendChild(el('h3', { text: 'Evidence' }));
+    const evidenceBox = el('div');
+    form.appendChild(evidenceBox);
+    const addEvidence = (item = { label: '', value: '' }) => {
+      const remove = el('button', { className: 'btn btn-small btn-danger', text: 'x', attrs: { type: 'button' } });
+      const rowNode = el('div', { className: 'editor-row' }, [
+        el('input', { attrs: { placeholder: 'Label', value: item.label, 'data-evidence-label': true } }),
+        el('input', { attrs: { placeholder: 'Value', value: item.value, 'data-evidence-value': true } }),
+        remove,
+      ]);
+      remove.addEventListener('click', () => rowNode.remove());
+      evidenceBox.appendChild(rowNode);
+    };
+    (value.evidence || []).forEach(addEvidence);
+    const addEvidenceBtn = el('button', { className: 'btn btn-small', text: 'Add evidence row', attrs: { type: 'button' } });
+    addEvidenceBtn.addEventListener('click', () => addEvidence());
+    form.appendChild(addEvidenceBtn);
+
+    // Answer options; the radio marks the single correct one.
+    form.appendChild(el('h3', { text: 'Answer options' }));
+    const optionsBox = el('div');
+    form.appendChild(optionsBox);
+    const addOption = (option = { text: '', correct: false }) => {
+      const radio = el('input', { attrs: { type: 'radio', name: 'correct-option' } });
+      radio.checked = Boolean(option.correct);
+      const remove = el('button', { className: 'btn btn-small btn-danger', text: 'x', attrs: { type: 'button' } });
+      const rowNode = el('div', { className: 'option-row', attrs: { 'data-option-row': true } }, [
+        radio,
+        el('input', { attrs: { placeholder: 'Option text', value: option.text, 'data-option-text': true } }),
+        remove,
+      ]);
+      remove.addEventListener('click', () => rowNode.remove());
+      optionsBox.appendChild(rowNode);
+    };
+    (value.options || []).forEach(addOption);
+    const addOptionBtn = el('button', { className: 'btn btn-small', text: 'Add option', attrs: { type: 'button' } });
+    addOptionBtn.addEventListener('click', () => addOption());
+    form.appendChild(addOptionBtn);
+
+    form.appendChild(fieldTextarea('Explanation shown after answering', 'explanation', value.explanation));
+
+    const cancel = el('button', { className: 'btn', text: 'Cancel', attrs: { type: 'button' } });
+    cancel.addEventListener('click', () => openAdminLab(lab.id));
+    form.appendChild(el('div', { className: 'row-actions' }, [
+      el('button', { className: 'btn btn-primary', text: 'Save scenario', attrs: { type: 'submit' } }),
+      cancel,
+    ]));
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+
+      const evidence = Array.from(evidenceBox.querySelectorAll('.editor-row')).map((rowNode) => ({
+        label: rowNode.querySelector('[data-evidence-label]').value.trim(),
+        value: rowNode.querySelector('[data-evidence-value]').value.trim(),
+      })).filter((item) => item.label || item.value);
+
+      const options = Array.from(optionsBox.querySelectorAll('[data-option-row]')).map((rowNode) => ({
+        text: rowNode.querySelector('[data-option-text]').value.trim(),
+        correct: rowNode.querySelector('input[type="radio"]').checked,
+      })).filter((option) => option.text);
+
+      if (options.filter((option) => option.correct).length !== 1) {
+        toast('Mark exactly one option as correct.');
+        return;
+      }
+
+      const body = {
+        orderIndex: Number(data.orderIndex) || 1,
+        type: data.type,
+        title: data.title,
+        scenarioText: data.scenarioText,
+        evidence,
+        explanation: data.explanation,
+        points: Number(data.points) || 10,
+        options,
+      };
+
+      try {
+        if (scenario) {
+          await api(`/api/admin/labs/${lab.id}/scenarios/${scenario.id}`, { method: 'PUT', body });
+        } else {
+          await api(`/api/admin/labs/${lab.id}/scenarios`, { method: 'POST', body });
+        }
+        toast('Scenario saved.');
+        state.labs = await api('/api/labs');
+        openAdminLab(lab.id);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+    detail.appendChild(form);
+  }
+
+  // ---------------------------------------------------------------- startup
+
+  function bindNav() {
+    $$('[data-view]').forEach((node) => node.addEventListener('click', () => {
+      const view = node.dataset.view;
+      if (view === 'labs') openLabs();
+      else if (view === 'progress') openProgress();
+      else if (view === 'admin') openAdmin();
+    }));
+
+    $('#new-lab-btn').addEventListener('click', showNewLabForm);
+  }
+
+  async function boot() {
+    bindAuth();
+    bindRunner();
+    bindNav();
+
+    try {
+      const user = await api('/api/auth/me');
+      setSession(user);
+      await openLabs();
+    } catch (_) {
+      showView('auth');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();

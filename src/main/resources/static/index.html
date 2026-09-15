@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybersecurity Training Simulator</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<!-- Aurora backdrop: purely decorative, sits behind everything. -->
+<div class="aurora" aria-hidden="true">
+  <span class="aurora-band aurora-1"></span>
+  <span class="aurora-band aurora-2"></span>
+  <span class="aurora-band aurora-3"></span>
+  <span class="aurora-band aurora-4"></span>
+  <span class="aurora-grain"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">CS</span>
+    <span class="brand-text">Cybersecurity Training Simulator</span>
+  </div>
+  <nav class="nav" id="nav" hidden>
+    <button class="nav-link" data-view="labs">Labs</button>
+    <button class="nav-link" data-view="progress">Progress</button>
+    <button class="nav-link" data-view="admin" id="nav-admin" hidden>Manage labs</button>
+  </nav>
+  <div class="user-chip" id="user-chip" hidden>
+    <span id="user-name"></span>
+    <span class="role-tag" id="user-role"></span>
+    <button class="btn btn-quiet" id="logout-btn">Sign out</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ---------------------------------------------------------------- sign in -->
+  <section class="view" id="view-auth">
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab is-active" data-tab="login">Sign in</button>
+        <button class="tab" data-tab="register">Create account</button>
+      </div>
+
+      <form class="form" id="login-form">
+        <label>Username
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <p class="hint">Demo accounts: <code>student / Student123!</code> &middot; <code>admin / Admin123!</code></p>
+      </form>
+
+      <form class="form" id="register-form" hidden>
+        <label>Username
+          <input name="username" minlength="3" maxlength="30" autocomplete="username" required>
+        </label>
+        <label>Email
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <span class="hint">At least 8 characters.</span>
+        </label>
+        <p class="form-error" id="register-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- lab list -->
+  <section class="view" id="view-labs" hidden>
+    <h1>Training labs</h1>
+    <p class="lede">Pick a lab to practise. Each scenario is scored as you answer it, and your results are saved.</p>
+    <div id="sim-launcher" hidden></div>
+    <div class="lab-grid" id="lab-grid"></div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- lab runner -->
+  <section class="view" id="view-lab" hidden>
+    <div class="runner-head">
+      <div>
+        <h1 id="lab-title"></h1>
+        <p class="lede" id="lab-position"></p>
+      </div>
+      <div class="runner-meta">
+        <span class="score-pill">Score <strong id="lab-score">0</strong></span>
+        <button class="btn btn-quiet" id="exit-lab">Save &amp; exit</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="lab-progress"></div></div>
+
+    <article class="scenario-card">
+      <h2 id="scenario-title"></h2>
+      <p class="scenario-text" id="scenario-text"></p>
+      <div class="evidence" id="scenario-evidence"></div>
+      <form id="answer-form">
+        <fieldset class="options" id="scenario-options"></fieldset>
+        <button class="btn btn-primary" type="submit" id="submit-answer">Submit answer</button>
+      </form>
+      <div class="feedback" id="feedback" hidden>
+        <p class="feedback-verdict" id="feedback-verdict"></p>
+        <p class="feedback-text" id="feedback-text"></p>
+        <button class="btn btn-primary" id="next-scenario">Next</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ---------------------------------------------------------------- results -->
+  <section class="view" id="view-result" hidden>
+    <h1 id="result-title"></h1>
+    <div class="result-summary">
+      <div class="result-score">
+        <span class="result-percent" id="result-percent"></span>
+        <span class="result-band" id="result-band"></span>
+      </div>
+      <dl class="result-stats">
+        <div><dt>Points</dt><dd id="result-points"></dd></div>
+        <div><dt>Correct</dt><dd id="result-correct"></dd></div>
+      </dl>
+    </div>
+    <h2>Review</h2>
+    <ol class="review" id="result-review"></ol>
+    <div class="row-actions">
+      <button class="btn btn-primary" data-view="labs">Back to labs</button>
+      <button class="btn btn-quiet" data-view="progress">View progress</button>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- progress -->
+  <section class="view" id="view-progress" hidden>
+    <h1>Your progress</h1>
+    <div class="stat-row" id="progress-stats"></div>
+    <h2>Labs completed</h2>
+    <div class="table-scroll">
+      <table class="table" id="progress-labs">
+        <thead><tr><th>Lab</th><th>Attempts</th><th>Best score</th><th>Best %</th><th>Last completed</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h2>Recent attempts</h2>
+    <div class="table-scroll">
+      <table class="table" id="progress-attempts">
+        <thead><tr><th>Lab</th><th>Status</th><th>Score</th><th>Started</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- admin -->
+  <section class="view" id="view-admin" hidden>
+    <h1>Manage labs</h1>
+    <p class="lede">Create, edit, and remove labs and their scenarios. Changes take effect immediately.</p>
+
+    <div class="admin-layout">
+      <div>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="new-lab-btn">New lab</button>
+        </div>
+        <ul class="admin-list" id="admin-lab-list"></ul>
+      </div>
+      <div id="admin-detail" class="admin-detail"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
