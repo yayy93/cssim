@@ -141,6 +141,37 @@ Look for **`Running`** in the Status column.
 > 💡 If you skip this check, the app will freeze for 30 seconds and then fail. It isn't
 > broken — it's waiting for a database that was never switched on.
 
+### ☁️ Can't install MongoDB? Use a free cloud one instead
+
+If you're on a school or work laptop that won't let you install programs, you can borrow a
+database on the internet instead. It's free and takes about 5 minutes.
+
+1. Sign up at **[mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)**
+2. Create a **free M0 cluster** (the $0 one)
+3. Make a database user — write down the username and password
+4. Under **Network Access**, click **Allow access from anywhere**
+5. Click **Connect → Drivers** and copy the connection link. It looks like this:
+   `mongodb+srv://USERNAME:PASSWORD@cluster0.abcde.mongodb.net/`
+
+Then start the app using that link instead of a local database:
+
+**Windows:**
+```powershell
+$env:MONGODB_URI="mongodb+srv://USERNAME:PASSWORD@cluster0.abcde.mongodb.net/cssim"
+.\mvnw.cmd spring-boot:run
+```
+
+**Mac:**
+```bash
+MONGODB_URI="mongodb+srv://USERNAME:PASSWORD@cluster0.abcde.mongodb.net/cssim" ./mvnw spring-boot:run
+```
+
+Replace `USERNAME` and `PASSWORD` with the ones you made in step 3, and keep `/cssim` on
+the end — that's the name of the database.
+
+> ⚠️ You have to set `MONGODB_URI` again every time you open a new terminal, or the app
+> will look for a local database and fail.
+
 ### 🚚 Installing Git (if you need it)
 
 Go to **[git-scm.com/downloads](https://git-scm.com/downloads)**, download it for your
