@@ -1,0 +1,348 @@
+# 🚀 How to Run This Project on Your Computer
+
+Hi! This guide gets the **Cybersecurity Training Simulator** running on your own computer.
+
+You do **not** need to know how to code. You just need to copy some commands, paste them,
+and press Enter. If you can follow a recipe, you can do this.
+
+⏱️ **Time needed:** about 20–30 minutes the first time.
+
+---
+
+## 🎯 What you are building
+
+A website that teaches people how to spot hackers, scam emails, and fake links. It runs on
+*your* computer, so only you can see it.
+
+```mermaid
+flowchart LR
+    A["🧑 You<br/>(web browser)"] --> B["⚙️ The App<br/>(runs on Java)"]
+    B --> C["🗄️ The Database<br/>(MongoDB)"]
+    C --> B
+    B --> A
+```
+
+Three pieces have to be working:
+
+| Piece | What it does | Think of it like… |
+| --- | --- | --- |
+| **Java** | Runs the app's code | The **engine** in a car |
+| **MongoDB** | Remembers users and scores | A **notebook** that saves everything |
+| **Git** | Copies the code to your computer | A **delivery truck** |
+
+If any one is missing, the app will not start. That's normal — just install the missing one.
+
+---
+
+## 🧰 Step 1 — Check what you already have
+
+Open your terminal first:
+
+- **Mac** → press `Cmd + Space`, type **Terminal**, press Enter
+- **Windows** → press the Start button, type **PowerShell**, press Enter
+
+Now copy and paste each line below, pressing Enter after each one.
+
+```bash
+java -version
+git --version
+```
+
+**What you're looking for:**
+
+| Command | Good answer ✅ | Needs installing ❌ |
+| --- | --- | --- |
+| `java -version` | `openjdk version "25"` or **higher** (26, 27…) | `command not found`, or a number **below 25** |
+| `git --version` | `git version 2.39` or anything similar | `command not found` |
+
+> ⚠️ **The Java number really matters.** Java 24 or lower will **not** work. It has to be
+> **25 or higher**. If you see `openjdk version "17"`, you need a newer one.
+
+Write down which ones said "command not found". Those are the ones you'll install next.
+
+---
+
+## 📥 Step 2 — Install the missing pieces
+
+Skip anything you already have from Step 1.
+
+### ☕ Installing Java (if you need it)
+
+1. Go to **[adoptium.net](https://adoptium.net)**
+2. Download **Temurin 25** (or any higher number) for your computer
+3. Open the file you downloaded and click **Next** until it finishes
+4. **Close your terminal and open a new one** ← important, or it won't notice Java
+5. Type `java -version` again to check it worked
+
+### 🗄️ Installing MongoDB (the database)
+
+<details>
+<summary><b>🍎 On a Mac — click to open</b></summary>
+
+First check if you have Homebrew (a tool that installs things):
+
+```bash
+brew --version
+```
+
+If that says "command not found", install Homebrew by pasting this one line:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+It will ask for your computer password. Typing it shows nothing on screen — that's normal,
+keep typing and press Enter.
+
+Then install and start MongoDB:
+
+```bash
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community
+```
+
+</details>
+
+<details>
+<summary><b>🪟 On Windows — click to open</b></summary>
+
+1. Go to **[mongodb.com/try/download/community](https://www.mongodb.com/try/download/community)**
+2. Download the **MSI** installer and open it
+3. Click **Next** through the steps. When you see **"Install MongoDB as a Service"**,
+   make sure that box is **checked** ✅ — this makes it start automatically
+4. Click **Install** and wait for it to finish
+
+</details>
+
+### 🚚 Installing Git (if you need it)
+
+Go to **[git-scm.com/downloads](https://git-scm.com/downloads)**, download it for your
+computer, and click Next until it's done.
+
+---
+
+## 📂 Step 3 — Get the code
+
+Copy and paste these two lines:
+
+```bash
+git clone https://github.com/yayy93/cssim.git
+cd cssim
+```
+
+**What just happened?** The first line copied all the project files to your computer. The
+second line moved you *inside* that new folder, the way you'd open a folder by clicking it.
+
+> 🔒 This project is **private**. If you see "Repository not found", ask the owner to
+> invite you on GitHub, then accept the invite from your email.
+
+---
+
+## ▶️ Step 4 — Start the app
+
+Make sure you're still inside the `cssim` folder, then run:
+
+**On Mac:**
+```bash
+./mvnw spring-boot:run
+```
+
+**On Windows:**
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+> ☕ **The first time takes 3–5 minutes.** You'll see hundreds of lines about "Downloading".
+> That's the app collecting the extra files it needs. It only happens once — after that it
+> starts in about one second. Don't close the window!
+
+### 👀 How to tell it worked
+
+Keep watching until you see a line like this:
+
+```
+Tomcat started on port 8001 (http) with context path '/'
+Started CssimApplication in 0.861 seconds
+```
+
+🎉 **That means it's running!**
+
+⚠️ **Leave this window open.** The app runs *inside* it. If you close the window or press
+`Ctrl + C`, the app stops.
+
+---
+
+## 🌐 Step 5 — Open it in your browser
+
+Go to:
+
+### 👉 **http://localhost:8001**
+
+`localhost` just means "this computer". Nobody else on the internet can see it.
+
+**Log in with one of these:**
+
+| Who | Username | Password |
+| --- | --- | --- |
+| 🎓 Student | `student` | `Student123!` |
+| 🛠️ Admin (can add and edit labs) | `admin` | `Admin123!` |
+
+You can also click **Create account** and make your own account.
+
+---
+
+## ✅ Did it work?
+
+Tick these off:
+
+- [ ] The terminal says **"Started CssimApplication"**
+- [ ] http://localhost:8001 shows a login page
+- [ ] You can log in as `student`
+- [ ] You see **6 training labs**
+- [ ] Clicking **Start lab** shows a question
+
+If all six are ticked — you're done! 🎉
+
+---
+
+## 🔧 If something goes wrong
+
+Find your error message below. These are the common ones.
+
+### ❌ A wall of red text saying `Connection refused` or `MongoSocketOpenException`
+
+**What it means:** The database isn't running. The app can't start without it.
+
+**Fix it:**
+
+```bash
+# Mac
+brew services start mongodb-community
+
+# Windows (PowerShell as Administrator)
+net start MongoDB
+```
+
+Then try Step 4 again.
+
+---
+
+### ❌ `release version 25 not supported` or `invalid target release`
+
+**What it means:** Your Java is too old.
+
+**Fix it:** Install Java 25 or higher (see Step 2), **open a brand-new terminal**, and check
+with `java -version` before trying again.
+
+---
+
+### ❌ `Web server failed to start. Port 8001 was already in use`
+
+**What it means:** Something else is already using that door number. Usually it's this same
+app still running in another window.
+
+**Fix it:** Either close the other window, or run it on a different door:
+
+```bash
+# Mac
+PORT=8002 ./mvnw spring-boot:run
+
+# Windows
+$env:PORT=8002; .\mvnw.cmd spring-boot:run
+```
+
+Then use **http://localhost:8002** instead.
+
+---
+
+### ❌ `./mvnw: Permission denied` (Mac only)
+
+**Fix it:**
+
+```bash
+chmod +x mvnw
+./mvnw spring-boot:run
+```
+
+---
+
+### ❌ `command not found: ./mvnw`
+
+**What it means:** You're not inside the project folder.
+
+**Fix it:** Type `cd cssim` and try again. Type `ls` (Mac) or `dir` (Windows) — you should
+see files like `pom.xml` and `README.md`.
+
+---
+
+### ❌ The page won't load at all
+
+- Is the terminal window still open and showing "Started CssimApplication"?
+- Did you type `http://localhost:8001` — **not** `https`?
+
+---
+
+## 🎮 About the 3D escape game
+
+This project also has a first-person maze game built with Unity. **It will not be there
+after you clone the project**, and that's on purpose, not a bug.
+
+The game is a 34 MB file that isn't stored on GitHub. Building it needs the Unity Editor
+(version `6000.4.3f1`) plus a free Unity account.
+
+```mermaid
+flowchart TD
+    A["📂 You clone the project"] --> B{"Do you have<br/>Unity installed?"}
+    B -->|"No — most people"| C["✅ Website works<br/>❌ No 3D game"]
+    B -->|"Yes"| D["Run ./build-sim.sh"]
+    D --> E["✅ Website works<br/>✅ 3D game works"]
+```
+
+**You don't need it.** All 6 labs and 30 questions work perfectly without it. The game
+button simply stays hidden, so nothing looks broken.
+
+If you *do* have Unity installed, run `./build-sim.sh`, wait about 40 seconds, restart the
+app, and the **Play the escape run** button appears.
+
+---
+
+## 🛑 How to stop everything
+
+| To stop… | Do this |
+| --- | --- |
+| **The app** | Click the terminal window, press `Ctrl + C` |
+| **The database** (Mac) | `brew services stop mongodb-community` |
+| **The database** (Windows) | `net stop MongoDB` |
+
+You can leave MongoDB running. It's small and uses almost nothing.
+
+---
+
+## 🔁 Coming back tomorrow
+
+You only do the installing **once**. After that, starting up is two lines:
+
+```bash
+cd cssim
+./mvnw spring-boot:run
+```
+
+Then open http://localhost:8001 again. That's it!
+
+---
+
+## 🆘 Still stuck?
+
+Ask for help, and include these three things so people can actually help you:
+
+1. **Which step** you were on
+2. **The last 10 lines** the terminal printed
+3. What `java -version` says
+
+---
+
+## 📚 Want more detail?
+
+The [README](README.md) has the full technical picture — the API, the database design, how
+scoring works, and how the Unity game is built.
