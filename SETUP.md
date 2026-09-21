@@ -141,7 +141,16 @@ second line moved you *inside* that new folder, the way you'd open a folder by c
 
 ## ▶️ Step 4 — Start the app
 
-Make sure you're still inside the `cssim` folder, then run:
+First make sure you are **inside the project folder**. Your terminal should end with
+`cssim` before the `>` or `$`, like `PS C:\Users\Keith\cssim>`.
+
+If it doesn't, type this:
+
+```bash
+cd cssim
+```
+
+Now run:
 
 **On Mac:**
 ```bash
@@ -267,12 +276,37 @@ chmod +x mvnw
 
 ---
 
-### ❌ `command not found: ./mvnw`
+### ❌ `.\mvnw.cmd is not recognized as the name of a cmdlet` (Windows)
+### ❌ `command not found: ./mvnw` (Mac)
 
-**What it means:** You're not inside the project folder.
+**What it means:** You're in the wrong folder. This is the most common mistake, and it is
+an easy fix.
 
-**Fix it:** Type `cd cssim` and try again. Type `ls` (Mac) or `dir` (Windows) — you should
-see files like `pom.xml` and `README.md`.
+Look at what your terminal shows before the `>` or `$`:
+
+| What you see | Meaning |
+| --- | --- |
+| `PS C:\Users\Keith>` | ❌ Your home folder — the project is not here |
+| `PS C:\Users\Keith\cssim>` | ✅ Inside the project — commands will work |
+
+**Fix it:**
+
+```powershell
+cd cssim
+```
+
+Then run the start command again.
+
+Still stuck? Check you're in the right place by listing the files:
+
+```powershell
+dir      # Windows
+ls       # Mac
+```
+
+You should see **`pom.xml`**, **`mvnw.cmd`**, and **`README.md`**. If you don't, you're in
+the wrong folder. If `cd cssim` says the folder doesn't exist, you haven't downloaded the
+project yet — go back to [Step 3](#-step-3--get-the-code).
 
 ---
 
