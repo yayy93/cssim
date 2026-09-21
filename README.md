@@ -11,7 +11,7 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 | Layer | Choice |
 | --- | --- |
-| Language | Java 25 |
+| Language | Java 21 |
 | Framework | Spring Boot 4.1.1 (Spring Web MVC) |
 | Database | MongoDB via Spring Data MongoDB |
 | Security | Spring Security, session-based, BCrypt password hashing |
@@ -25,7 +25,7 @@ system, and the labs contain only fictional companies, domains, and log lines.
 > beginners, with a troubleshooting section for the errors people actually hit. Start there
 > if you have not run a Java project before.
 
-Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`.
+Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`.
 
 ```bash
 ./mvnw spring-boot:run

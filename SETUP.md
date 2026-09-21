@@ -52,11 +52,11 @@ git --version
 
 | Command | Good answer ✅ | Needs installing ❌ |
 | --- | --- | --- |
-| `java -version` | `openjdk version "25"` or **higher** (26, 27…) | `command not found`, or a number **below 25** |
+| `java -version` | `openjdk version "21"` or **higher** (22, 25, 26…) | `command not found`, or a number **below 21** |
 | `git --version` | `git version 2.39` or anything similar | `command not found` |
 
-> ⚠️ **The Java number really matters.** Java 24 or lower will **not** work. It has to be
-> **25 or higher**. If you see `openjdk version "17"`, you need a newer one.
+> ⚠️ **The Java number matters.** It has to be **21 or higher**. If you see
+> `openjdk version "17"` or lower, you need a newer one. Anything from 21 up is fine.
 
 Write down which ones said "command not found". Those are the ones you'll install next.
 
@@ -69,7 +69,7 @@ Skip anything you already have from Step 1.
 ### ☕ Installing Java (if you need it)
 
 1. Go to **[adoptium.net](https://adoptium.net)**
-2. Download **Temurin 25** (or any higher number) for your computer
+2. Download **Temurin 21** (or any higher number — 25 works too) for your computer
 3. Open the file you downloaded and click **Next** until it finishes
 4. **Close your terminal and open a new one** ← important, or it won't notice Java
 5. Type `java -version` again to check it worked
@@ -237,12 +237,18 @@ Then try Step 4 again.
 
 ---
 
-### ❌ `release version 25 not supported` or `invalid target release`
+### ❌ `release version 21 not supported` or `invalid target release`
 
-**What it means:** Your Java is too old.
+**What it means:** Your Java is too old. The number in the message is the version this
+project needs, not the one you have.
 
-**Fix it:** Install Java 25 or higher (see Step 2), **open a brand-new terminal**, and check
-with `java -version` before trying again.
+**Fix it:**
+
+1. Install **Temurin 21 or higher** from [adoptium.net](https://adoptium.net) (see Step 2)
+2. **Close the terminal completely and open a new one** ← it will keep using the old Java
+   otherwise, and you will see the same error again
+3. Run `java -version` to confirm it now says 21 or higher
+4. Try the start command again
 
 ---
 
