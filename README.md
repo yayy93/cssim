@@ -130,6 +130,15 @@ both outcomes.
 ./build-sim.sh
 ```
 
+**No Unity?** Fetch the prebuilt build instead — this is what collaborators should use:
+
+```bash
+./get-sim.sh     # macOS/Linux;  get-sim.ps1 on Windows (untested there)
+```
+
+It pulls `cssim-sim.zip` from the latest release and unpacks it into place. The releases
+page also serves it for a plain browser download.
+
 The output lands in `src/main/resources/static/sim/` and Spring Boot serves it at
 `/sim/index.html`. A **SOC console** button then appears on every lab card; the web client
 probes for the build first, so the button stays hidden until you have built it. The build

@@ -380,29 +380,59 @@ project yet — go back to [Step 3](#-step-3--get-the-code).
 
 ---
 
-## 🎮 About the 3D escape game
+## 🎮 Adding the 3D escape game
 
-This project also has a first-person maze game built with Unity. **It will not be there
-after you clone the project**, and that's on purpose, not a bug.
+The website works on its own, but this project also has a **first-person maze game**. You
+find a key, break through a firewall, and answer a security question at every barrier.
 
-The game is a 34 MB file that isn't stored on GitHub. Building it needs the Unity Editor
-(version `6000.4.3f1`) plus a free Unity account.
+It is not included when you clone the project, because it is a 34 MB file that would make
+every download slow. You get it separately — **you do not need Unity**.
 
-```mermaid
-flowchart TD
-    A["📂 You clone the project"] --> B{"Do you have<br/>Unity installed?"}
-    B -->|"No — most people"| C["✅ Website works<br/>❌ No 3D game"]
-    B -->|"Yes"| D["Run ./build-sim.sh"]
-    D --> E["✅ Website works<br/>✅ 3D game works"]
+### The easy way (browser)
+
+1. Open **[the releases page](https://github.com/yayy93/cssim/releases/tag/v0.1.0)**
+2. Download **`cssim-sim.zip`** (about 9 MB)
+3. Unzip it into the `src/main/resources/static` folder inside your project
+4. Check that this file now exists: `src/main/resources/static/sim/index.html`
+5. Stop the app (`Ctrl + C`) and start it again
+
+> 🔑 You must be signed in to GitHub, and be a member of this project, or the download
+> link will not work.
+
+### The one-command way
+
+If you have the GitHub CLI installed (`gh --version` to check):
+
+```bash
+./get-sim.sh        # Mac
+.\get-sim.ps1       # Windows
 ```
 
-**You don't need it.** All 6 labs and 30 questions work perfectly without it. The game
-button simply stays hidden, so nothing looks broken.
+### 🕹️ How to play
 
-If you *do* have Unity installed, run `./build-sim.sh`, wait about 40 seconds, restart the
-app, and the **Play the escape run** button appears.
+Refresh the Labs page and a **Play the escape run** button appears at the top.
 
----
+| Key | What it does |
+| --- | --- |
+| **Click the screen** | Take control |
+| **W A S D** | Walk |
+| **Mouse** | Look around |
+| **Esc** | Free the mouse pointer again |
+
+Walk into a glowing red barrier to get a question. Right answers give **+100 points** and
+open the barrier. Wrong answers cost **20 HP** and give you a different question. You have
+**3 lives** to cross three mazes and beat the boss.
+
+```mermaid
+flowchart LR
+    A["🚪 Start"] --> B["🧱 Barrier<br/>answer a question"]
+    B --> C["🔑 Find the key"]
+    C --> D["🔥 Firewall<br/>next level"]
+    D --> E["👾 Boss floor"]
+```
+
+> 💡 Only want to see the boss fight? Open
+> `http://localhost:8001/sim/index.html?level=4`
 
 ## 🛑 How to stop everything
 
