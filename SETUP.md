@@ -115,6 +115,32 @@ brew services start mongodb-community
 
 </details>
 
+### ✅ Check the database is actually running
+
+Installing MongoDB is not the same as **starting** it. This trips up most people, so check
+now rather than finding out later:
+
+**On a Mac:**
+```bash
+brew services list
+```
+Look for `mongodb-community` with the word **`started`** next to it.
+
+**On Windows:**
+```powershell
+Get-Service MongoDB
+```
+Look for **`Running`** in the Status column.
+
+| What you see | What to do |
+| --- | --- |
+| `started` / `Running` | 🎉 Perfect, move on |
+| `stopped` / `Stopped` | Start it: `brew services start mongodb-community` (Mac) or `net start MongoDB` in **Administrator** PowerShell (Windows) |
+| `Cannot find any service` | It isn't installed yet — go back and install it above |
+
+> 💡 If you skip this check, the app will freeze for 30 seconds and then fail. It isn't
+> broken — it's waiting for a database that was never switched on.
+
 ### 🚚 Installing Git (if you need it)
 
 Go to **[git-scm.com/downloads](https://git-scm.com/downloads)**, download it for your
