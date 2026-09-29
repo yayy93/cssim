@@ -11,7 +11,7 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 | Layer | Choice |
 | --- | --- |
-| Language | Java 25 |
+| Language | Java 21 |
 | Framework | Spring Boot 4.1.1 (Spring Web MVC) |
 | Database | MongoDB via Spring Data MongoDB |
 | Security | Spring Security, session-based, BCrypt password hashing |
@@ -23,6 +23,11 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`. Start
 MongoDB before the app, or startup fails with a connection error.
+> 🚀 **New here?** [**SETUP.md**](SETUP.md) is a step-by-step install guide written for
+> beginners, with a troubleshooting section for the errors people actually hit. Start there
+> if you have not run a Java project before.
+
+Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`.
 
 ```bash
 ./mvnw spring-boot:run
@@ -126,6 +131,15 @@ both outcomes.
 ```bash
 ./build-sim.sh
 ```
+
+**No Unity?** Fetch the prebuilt build instead — this is what collaborators should use:
+
+```bash
+./get-sim.sh     # macOS/Linux;  get-sim.ps1 on Windows (untested there)
+```
+
+It pulls `cssim-sim.zip` from the latest release and unpacks it into place. The releases
+page also serves it for a plain browser download.
 
 The output lands in `src/main/resources/static/sim/` and Spring Boot serves it at
 `/sim/index.html`. A **SOC console** button then appears on every lab card; the web client

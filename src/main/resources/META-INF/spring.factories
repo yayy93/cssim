@@ -1,0 +1,3 @@
+# Turns "MongoDB is not running" from a sixty-frame stack trace into a readable message.
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+com.cssim.config.MongoUnavailableFailureAnalyzer
