@@ -7,6 +7,18 @@ and get an immediate explanation and a score that is stored against their accoun
 Everything is simulated. The application never attacks, scans, or connects to any external
 system, and the labs contain only fictional companies, domains, and log lines.
 
+## This prototype
+
+**What it does (end to end).** A student can register or sign in, open a lab, work through
+scenarios, submit answers, get immediate feedback with an explanation, finish the lab, and
+see a score stored on their account. An admin can manage labs from the UI. The optional
+Unity escape run uses the same question bank when a WebGL build is present.
+
+**What it does not do yet.** This is a classroom prototype, not a production product. It
+does not include password reset, email verification, account lockout, CSRF tokens, or a
+role-management screen. The Unity client is optional and is not required to demo the main
+flow. Demo passwords are for local development only.
+
 ## Stack
 
 | Layer | Choice |
@@ -21,16 +33,23 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 ## Running it
 
-Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`. Start
+Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`. Start
 MongoDB before the app, or startup fails with a connection error.
-> 🚀 **New here?** [**SETUP.md**](SETUP.md) is a step-by-step install guide written for
-> beginners, with a troubleshooting section for the errors people actually hit. Start there
-> if you have not run a Java project before.
 
-Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`.
+> **New here?** [**SETUP.md**](SETUP.md) is a step-by-step install guide with
+> troubleshooting for the errors people actually hit. Start there if you have not run a
+> Java project before.
+
+macOS / Linux:
 
 ```bash
 ./mvnw spring-boot:run
+```
+
+Windows (PowerShell or Command Prompt):
+
+```bat
+mvnw.cmd spring-boot:run
 ```
 
 Then open <http://localhost:8001>.
@@ -284,6 +303,32 @@ src/test/java/com/cssim/     Unit tests
 
 Adding a lab in code means adding one method to `config/LabContent.java`; adding one at
 runtime means using the admin screen.
+
+## Team
+
+| Person | Contribution |
+| --- | --- |
+| Aaron | Documented prototype scope, Windows run steps, team credits, and an AI setup failure in this README |
+| Anaya | Clarified that MongoDB must be running before app startup |
+| Sanaa | Added the future improvements / accessibility roadmap |
+| Yonas | Repository setup, core app, and collaborator access |
+
+Teammates should update their own row when they land a pull request.
+
+## Something the AI got wrong
+
+**What I asked.** Help start the project from the README (`./mvnw spring-boot:run`).
+
+**What it produced.** The Spring Boot process started and then crashed. The stack trace
+ended in a MongoDB timeout: `Connection refused` on `localhost:27017`.
+
+**What was wrong.** The README listed MongoDB as a prerequisite, but nothing was listening
+on port 27017 yet — MongoDB was not installed or not running. Jumping straight to
+`spring-boot:run` was not enough on a fresh Windows machine.
+
+**How we fixed it.** Installed MongoDB Server, confirmed the `MongoDB` Windows service was
+running and port 27017 was open, then started the app again. After that, the home page
+loaded and the demo `student` login worked.
 
 ### Future Improvements & Roadmap
 
