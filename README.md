@@ -282,3 +282,11 @@ src/test/java/com/cssim/     Unit tests
 
 Adding a lab in code means adding one method to `config/LabContent.java`; adding one at
 runtime means using the admin screen.
+
+### Future Improvements & Roadmap
+
+To improve accessibility for younger audiences who struggle with complex terminology, we plan to refine content clarity and question difficulty. While an adaptive onboarding survey was considered to dynamic-route users based on comprehension, we are prioritizing a lower-friction approach to avoid onboarding drop-off and excessive maintenance overhead:
+
+* **Targeted Language Simplification:** Defaulting to plain language, reducing jargon, and providing inline tooltips/glossaries across all simulations to lower the barrier to entry for every age group without fragmenting the codebase.
+* **Streamlined Mode Toggle:** Replacing pre-test surveys with a direct "Junior Mode" vs. "Standard Mode" selection at launch, giving younger users immediate access to appropriately framed content.
+* **A/B Testing & Measurable Success:** Validating comprehension improvements by measuring completion rates, click accuracy, and time-to-finish against a controlled, non-adjusted user cohort to ensure content adjustments directly drive performance gains.
