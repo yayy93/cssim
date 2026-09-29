@@ -21,6 +21,8 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 ## Running it
 
+Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`. Start
+MongoDB before the app, or startup fails with a connection error.
 > 🚀 **New here?** [**SETUP.md**](SETUP.md) is a step-by-step install guide written for
 > beginners, with a troubleshooting section for the errors people actually hit. Start there
 > if you have not run a Java project before.
