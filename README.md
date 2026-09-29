@@ -21,7 +21,8 @@ system, and the labs contain only fictional companies, domains, and log lines.
 
 ## Running it
 
-Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`.
+Prerequisites: a JDK (25 or newer) and a MongoDB server on `localhost:27017`. Start
+MongoDB before the app, or startup fails with a connection error.
 
 ```bash
 ./mvnw spring-boot:run
