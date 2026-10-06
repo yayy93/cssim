@@ -24,11 +24,14 @@ public class AppUserPrincipal implements UserDetails {
 
     private final Role role;
 
+    private final java.time.Instant lockedUntil;
+
     public AppUserPrincipal(User user) {
         this.userId = user.getId();
         this.username = user.getUsername();
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole();
+        this.lockedUntil = user.getLockedUntil();
     }
 
     public String getUserId() {
@@ -52,5 +55,13 @@ public class AppUserPrincipal implements UserDetails {
     @Override
     public String getUsername() {
         return username;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        if (lockedUntil == null) {
+            return true;
+        }
+        return java.time.Instant.now().isAfter(lockedUntil);
     }
 }

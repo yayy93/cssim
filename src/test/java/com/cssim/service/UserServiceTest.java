@@ -7,6 +7,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -95,5 +99,74 @@ class UserServiceTest {
 
         verify(passwordEncoder, never()).encode(any());
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void recordFailedLoginIncrementsCount() {
+        User user = new User("testuser", "test@test.com", "hash", Role.USER);
+        user.setFailedLoginAttempts(3);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+
+        userService.recordFailedLogin("testuser");
+
+        assertThat(user.getFailedLoginAttempts()).isEqualTo(4);
+        assertThat(user.getLockedUntil()).isNull();
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void recordFailedLoginLocksAccountAt5Attempts() {
+        User user = new User("testuser", "test@test.com", "hash", Role.USER);
+        user.setFailedLoginAttempts(4);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+
+        userService.recordFailedLogin("testuser");
+
+        assertThat(user.getFailedLoginAttempts()).isEqualTo(5);
+        assertThat(user.getLockedUntil()).isNotNull();
+        assertThat(user.getLockedUntil()).isAfter(Instant.now());
+        assertThat(user.getLockedUntil()).isBefore(Instant.now().plus(16, ChronoUnit.MINUTES));
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void recordFailedLoginDoesNothingIfCurrentlyLocked() {
+        User user = new User("testuser", "test@test.com", "hash", Role.USER);
+        user.setFailedLoginAttempts(5);
+        user.setLockedUntil(Instant.now().plus(10, ChronoUnit.MINUTES));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+
+        userService.recordFailedLogin("testuser");
+
+        assertThat(user.getFailedLoginAttempts()).isEqualTo(5);
+        verify(userRepository, never()).save(user);
+    }
+
+    @Test
+    void recordFailedLoginIncrementsCountIfLockExpired() {
+        User user = new User("testuser", "test@test.com", "hash", Role.USER);
+        user.setFailedLoginAttempts(5);
+        user.setLockedUntil(Instant.now().minus(5, ChronoUnit.MINUTES));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+
+        userService.recordFailedLogin("testuser");
+
+        assertThat(user.getFailedLoginAttempts()).isEqualTo(6);
+        assertThat(user.getLockedUntil()).isAfter(Instant.now());
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void recordSuccessfulLoginResetsCounters() {
+        User user = new User("testuser", "test@test.com", "hash", Role.USER);
+        user.setFailedLoginAttempts(3);
+        user.setLockedUntil(Instant.now().minus(5, ChronoUnit.MINUTES));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+
+        userService.recordSuccessfulLogin("testuser");
+
+        assertThat(user.getFailedLoginAttempts()).isZero();
+        assertThat(user.getLockedUntil()).isNull();
+        verify(userRepository).save(user);
     }
 }

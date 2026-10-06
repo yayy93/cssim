@@ -49,6 +49,11 @@ public class ApiExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, "Incorrect username or password.");
     }
 
+    @ExceptionHandler(org.springframework.security.authentication.LockedException.class)
+    public ResponseEntity<ApiError> handleLocked(Exception ex) {
+        return build(HttpStatus.UNAUTHORIZED, "Account is locked. Please try again later.");
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();

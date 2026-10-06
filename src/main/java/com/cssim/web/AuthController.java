@@ -59,8 +59,12 @@ public class AuthController {
         try {
             authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));
+            userService.recordSuccessfulLogin(request.username());
         } catch (BadCredentialsException ex) {
+            userService.recordFailedLogin(request.username());
             throw new BadCredentialsException("Incorrect username or password.");
+        } catch (org.springframework.security.authentication.LockedException ex) {
+            throw ex;
         }
 
         // Guard against session fixation, then persist the authenticated context.
