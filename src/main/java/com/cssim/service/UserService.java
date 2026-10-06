@@ -3,6 +3,9 @@ package com.cssim.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 import com.cssim.exception.ConflictException;
 import com.cssim.exception.NotFoundException;
 import com.cssim.model.Role;
@@ -41,5 +44,28 @@ public class UserService {
     public User requireById(String userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+    }
+
+    public void recordFailedLogin(String username) {
+        userRepository.findByUsername(username).ifPresent(user -> {
+            // Only increment if not currently locked. If locked, the lock duration handles it.
+            if (user.getLockedUntil() == null || Instant.now().isAfter(user.getLockedUntil())) {
+                user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
+                if (user.getFailedLoginAttempts() >= 5) {
+                    user.setLockedUntil(Instant.now().plus(15, ChronoUnit.MINUTES));
+                }
+                userRepository.save(user);
+            }
+        });
+    }
+
+    public void recordSuccessfulLogin(String username) {
+        userRepository.findByUsername(username).ifPresent(user -> {
+            if (user.getFailedLoginAttempts() > 0 || user.getLockedUntil() != null) {
+                user.setFailedLoginAttempts(0);
+                user.setLockedUntil(null);
+                userRepository.save(user);
+            }
+        });
     }
 }
