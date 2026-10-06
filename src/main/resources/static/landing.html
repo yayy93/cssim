@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybersecurity Training Simulator</title>
+  <meta name="description" content="Short, hands-on lessons that teach people of every age to spot phishing, fake links, and online scams.">
+  <script>
+    // Apply a saved theme before first paint so the page never flashes the wrong colours.
+    try {
+      var saved = localStorage.getItem('cssim-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) { /* storage blocked: follow the system setting */ }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="wordmark" href="/landing.html">Cybersecurity <span>Training Simulator</span></a>
+
+    <nav class="header-actions" aria-label="Account">
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch colour theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="theme-label" id="theme-label">Dark mode</span>
+      </button>
+      <a class="btn btn-ghost" href="/index.html">Log in</a>
+      <a class="btn btn-primary" href="/index.html#register">Sign up</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1>Learn to spot online tricks before they catch you.</h1>
+        <p class="lead">
+          Practice with realistic emails, links, and messages in a safe place.
+          Make a choice and we'll explain right away why it's safe or a scam.
+          Made for learners of every age.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="/index.html#register">Sign up free</a>
+          <a class="btn btn-ghost btn-large" href="/index.html">I already have an account</a>
+        </div>
+        <p class="aside">Everything here is pretend. Nothing you click can hurt your computer.</p>
+      </div>
+
+      <!-- A sample lesson, so visitors can see what practising looks like. -->
+      <figure class="sample" aria-label="Example: a suspicious email with three warning signs pointed out">
+        <div class="paper tilt-left">
+          <div class="sample-top">
+            <span class="sample-tag">Practice email</span>
+            <span class="sample-q">Safe or scam?</span>
+          </div>
+          <dl class="sample-meta">
+            <div><dt>From</dt><dd>Northwind Bank &lt;alerts@northwind-bank-secure.co&gt; <span class="pin" aria-hidden="true">1</span></dd></div>
+            <div><dt>Subject</dt><dd>Your account is LOCKED. Act within 24 hours! <span class="pin" aria-hidden="true">2</span></dd></div>
+          </dl>
+          <p class="sample-body">
+            We noticed unusual activity. To keep your money safe, confirm your details now
+            or your account will be closed.
+          </p>
+          <span class="sample-link">Confirm my account <span class="pin" aria-hidden="true">3</span></span>
+        </div>
+        <figcaption>
+          <ol class="flags">
+            <li><span class="pin">1</span> The sender's address isn't the bank's real one.</li>
+            <li><span class="pin">2</span> Rushing you is a classic warning sign.</li>
+            <li><span class="pin">3</span> Check where a link really goes before you click.</li>
+          </ol>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The lessons -->
+  <section class="section" aria-labelledby="lessons-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="lessons-title">Six lessons, five questions each.</h2>
+        <p>Start with the first one, or pick whatever you're curious about. The early ones need no experience at all.</p>
+      </div>
+
+      <ol class="lessons">
+        <li>
+          <span class="lesson-num">1</span>
+          <div><h3>Phishing Email Identification</h3><p>Is that email really from your bank? Learn what gives a fake one away.</p></div>
+          <span class="lesson-level">Beginner</span>
+        </li>
+        <li>
+          <span class="lesson-num">2</span>
+          <div><h3>Suspicious URL Identification</h3><p>Read a web address the right way, so a look-alike site can't fool you.</p></div>
+          <span class="lesson-level">Beginner</span>
+        </li>
+        <li>
+          <span class="lesson-num">3</span>
+          <div><h3>Password Security</h3><p>Why a long password beats a complicated one, and how a password manager helps.</p></div>
+          <span class="lesson-level">Beginner</span>
+        </li>
+        <li>
+          <span class="lesson-num">4</span>
+          <div><h3>Multi-Factor Authentication</h3><p>Those sign-in codes sent to your phone, and why you never read one out to anyone.</p></div>
+          <span class="lesson-level">Intermediate</span>
+        </li>
+        <li>
+          <span class="lesson-num">5</span>
+          <div><h3>Social Engineering Awareness</h3><p>Scams that happen in person or on the phone, not just on a screen.</p></div>
+          <span class="lesson-level">Intermediate</span>
+        </li>
+        <li>
+          <span class="lesson-num">6</span>
+          <div><h3>Security Log Analysis</h3><p>Read the records a computer keeps and find the attack hiding in them.</p></div>
+          <span class="lesson-level">Advanced</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- What a question looks like -->
+  <section class="section section-alt" aria-labelledby="question-title">
+    <div class="container two-col">
+      <div class="prose">
+        <h2 id="question-title">You decide. Then you find out why.</h2>
+        <p>
+          Every question shows you something that looks real: an email, a web address, a phone call.
+          You pick what you'd do. Straight away you see if you were right, with an explanation in plain
+          words, so the lesson sticks even when you get it wrong.
+        </p>
+        <p>
+          Your best score on each lesson is saved, so you can come back later and beat it.
+        </p>
+      </div>
+
+      <figure class="paper tilt-right question" aria-label="Example question from the web address lesson">
+        <p class="q-label">Lesson 2, question 1</p>
+        <p class="q-text">A link in an email goes to this address. Which website would it really open?</p>
+        <code class="q-url">https://secure-northwind.com.verify-account.ru/login</code>
+        <ul class="choices">
+          <li>secure-northwind.com</li>
+          <li class="picked">verify-account.ru <span class="verdict">Correct</span></li>
+          <li>login</li>
+          <li>There's no way to tell</li>
+        </ul>
+        <p class="explain">
+          Read the address from right to left. The real website is the part just before the first
+          single slash. Everything to the left of it can be made up, so scammers put a name you trust
+          at the start, where most people stop reading.
+        </p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Escape game previews: still renders of the Unity game, restyled for this page. -->
+  <section class="section" aria-labelledby="game-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="game-title">There's also an escape game.</h2>
+        <p>
+          Walk through three maze floors, answer security questions to open the barriers, then face
+          the sentinel on the final floor. It's just for practice, so it never touches your official score.
+        </p>
+      </div>
+
+      <div class="previews">
+        <figure class="preview preview-wide paper tilt-slight">
+          <div class="screen screen-wide" data-shot="maze" role="img"
+               aria-label="Game preview: a maze corridor with an orange barrier ahead and the access key glowing behind it">
+            <img class="shot shot-light" src="/images/game/maze-light.jpg" alt="" width="1800" height="900" loading="lazy" decoding="async">
+            <img class="shot shot-dark" src="/images/game/maze-dark.jpg" alt="" width="1800" height="900" loading="lazy" decoding="async">
+            <div class="hud" aria-hidden="true">
+              <div class="hud-left"><span class="hud-level">LEVEL 1 / 3</span><span class="hud-key">KEY: not found</span></div>
+              <div class="hud-score"><span>300</span><small>SCORE</small></div>
+              <div class="hud-right">
+                <span class="hud-hp-label">100 / 100</span>
+                <span class="hud-hp"><span style="width: 100%"></span></span>
+                <span class="hud-lives"><i></i><i></i><i></i></span>
+              </div>
+            </div>
+            <span class="reticle" aria-hidden="true"></span>
+            <p class="hint" aria-hidden="true">Find the access key.</p>
+          </div>
+          <figcaption><strong>Explore the maze.</strong> Barriers sit on the only path to the access key, so you can't walk around them.</figcaption>
+        </figure>
+
+        <figure class="preview paper tilt-right">
+          <div class="screen" data-shot="question" role="img"
+               aria-label="Game preview: a security question shown at a barrier, answered correctly for 100 points">
+            <img class="shot shot-light" src="/images/game/question-light.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <img class="shot shot-dark" src="/images/game/question-dark.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <div class="hud" aria-hidden="true">
+              <div class="hud-left"><span class="hud-level">LEVEL 2 / 3</span><span class="hud-key">KEY: acquired</span></div>
+              <div class="hud-score"><span>900</span><small>SCORE</small></div>
+              <div class="hud-right">
+                <span class="hud-hp-label">80 / 100</span>
+                <span class="hud-hp"><span style="width: 80%"></span></span>
+                <span class="hud-lives"><i></i><i></i><i></i></span>
+              </div>
+            </div>
+            <div class="q-shade" aria-hidden="true">
+              <div class="q-card">
+                <p class="q-context">FIREWALL BARRIER</p>
+                <p class="q-title">A USB drive in the car park</p>
+                <p class="q-prompt">You find a USB drive in the staff car park labelled 'Redundancies Q3 - CONFIDENTIAL'.</p>
+                <dl class="q-evidence">
+                  <div><dt>Found</dt><dd>Staff car park, near the entrance</dd></div>
+                  <div><dt>Label</dt><dd>Redundancies Q3 - CONFIDENTIAL</dd></div>
+                  <div><dt>Condition</dt><dd>New, no owner details</dd></div>
+                </dl>
+                <ul class="q-options">
+                  <li>Plug it in to find the owner</li>
+                  <li>Check it on your personal laptop instead</li>
+                  <li class="is-right">Hand it to IT or security without connecting it</li>
+                  <li>Throw it in the nearest bin</li>
+                </ul>
+                <p class="q-verdict">CORRECT +100 points</p>
+              </div>
+            </div>
+          </div>
+          <figcaption><strong>Answer to get through.</strong> A right answer opens the barrier for 100 points. A wrong one costs 20 health and swaps in a new question.</figcaption>
+        </figure>
+
+        <figure class="preview paper tilt-left">
+          <div class="screen" data-shot="boss" role="img"
+               aria-label="Game preview: the firewall sentinel on the final floor with 200 of 350 health left">
+            <img class="shot shot-light" src="/images/game/boss-light.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <img class="shot shot-dark" src="/images/game/boss-dark.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <div class="hud" aria-hidden="true">
+              <div class="hud-left"><span class="hud-level">FINAL FLOOR / BOSS</span></div>
+              <div class="hud-score"><span>2,100</span><small>SCORE</small></div>
+              <div class="hud-right">
+                <span class="hud-hp-label">60 / 100</span>
+                <span class="hud-hp"><span style="width: 60%"></span></span>
+                <span class="hud-lives"><i></i><i></i><i class="is-lost"></i></span>
+              </div>
+            </div>
+            <div class="boss-bar" aria-hidden="true">
+              <span class="boss-name">FIREWALL SENTINEL</span>
+              <span class="boss-track"><span style="width: 57.14%"></span></span>
+              <span class="boss-hp">200 / 350</span>
+            </div>
+            <span class="reticle" aria-hidden="true"></span>
+            <p class="hint" aria-hidden="true">Approach the sentinel. Right answers hit it for 50.</p>
+          </div>
+          <figcaption><strong>Beat the sentinel.</strong> On the final floor every right answer knocks 50 off its 350 health.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <div class="container closing-row">
+      <div>
+        <h2>Start with Lesson 1.</h2>
+        <p>Five questions about fake emails. No experience needed.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary btn-large" href="/index.html#register">Sign up free</a>
+        <a class="btn btn-ghost btn-large" href="/index.html">Log in</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Cybersecurity Training Simulator. Every company, email, and website in the lessons is made up.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var label = document.getElementById('theme-label');
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function isDark() {
+      return root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
+    }
+    function render() {
+      // The button names the mode it switches *to*, which is clearer than an unlabeled icon.
+      label.textContent = isDark() ? 'Light mode' : 'Dark mode';
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('cssim-theme', next); } catch (e) { /* not saved, still applied */ }
+      render();
+    });
+    media.addEventListener('change', render);
+    render();
+  })();
+</script>
+</body>
+</html>

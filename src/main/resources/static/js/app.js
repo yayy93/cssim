@@ -122,6 +122,11 @@
       $('#register-form').hidden = tab.dataset.tab !== 'register';
     }));
 
+    // The landing page's "Sign up" button links to /index.html#register.
+    if (window.location.hash === '#register') {
+      $('.tab[data-tab="register"]').click();
+    }
+
     $('#login-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(event.target));

@@ -57,7 +57,7 @@ public class SecurityConfig {
                         // Without this, a 404 is re-dispatched to /error and comes back as a
                         // 401 instead, which hides genuine not-found responses.
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                        .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/index.html", "/landing.html", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                         // The Unity simulation is a static shell; the API calls it makes
                         // still require the session established by the web client.
                         .requestMatchers("/sim/**").permitAll()
