@@ -38,6 +38,7 @@ class ApiExceptionHandlerTest {
         Instant before = Instant.now().minusMillis(100);
 
         ResponseEntity<ApiError> response = handler.handleNotFound(ex);
+        Instant after = Instant.now().plusMillis(100);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         ApiError body = response.getBody();
@@ -46,7 +47,7 @@ class ApiExceptionHandlerTest {
         assertThat(body.error()).isEqualTo("Not Found");
         assertThat(body.message()).isEqualTo("Resource not found");
         assertThat(body.fieldErrors()).isEmpty();
-        assertThat(body.timestamp()).isAfterOrEqualTo(before);
+        assertThat(body.timestamp()).isBetween(before, after);
     }
 
     @Test
