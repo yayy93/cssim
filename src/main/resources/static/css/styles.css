@@ -203,7 +203,25 @@ body {
   box-shadow: 0 1px 0 var(--border-bright) inset;
 }
 
-.brand { display: flex; align-items: center; gap: 11px; font-weight: 640; letter-spacing: -.15px; }
+/* The logo is a link home, matching the landing page. A real anchor keeps keyboard
+   access and open-in-new-tab working, so it needs the link styling reset. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 640;
+  letter-spacing: -.15px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+}
+
+.brand:hover .brand-text { opacity: .82; }
+
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
 
 .brand-mark {
   display: grid;
