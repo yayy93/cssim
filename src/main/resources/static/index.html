@@ -23,7 +23,7 @@
     <span class="brand-text">Cybersecurity Training Simulator</span>
   </a>
   <nav class="nav" id="nav" hidden>
-    <button class="nav-link" data-view="labs">Labs</button>
+    <button class="nav-link" data-view="home">Home</button>
     <button class="nav-link" data-view="progress">Progress</button>
     <button class="nav-link" data-view="admin" id="nav-admin" hidden>Manage labs</button>
   </nav>
@@ -74,7 +74,15 @@
   </section>
 
   <!-- ---------------------------------------------------------------- lab list -->
+  <!-- ---------------------------------------------------------------- home -->
+  <section class="view" id="view-home" hidden>
+    <h1 id="home-greeting">Welcome back</h1>
+    <p class="lede" id="home-lede">Pick up where you left off, start something new, or practise in the maze.</p>
+    <div class="home-actions" id="home-actions"></div>
+  </section>
+
   <section class="view" id="view-labs" hidden>
+    <button class="btn btn-quiet btn-small back-link" data-view="home">&larr; Home</button>
     <h1>Training labs</h1>
     <p class="lede">Pick a lab to practise. Each scenario is scored as you answer it, and your results are saved.</p>
     <div id="sim-launcher" hidden></div>

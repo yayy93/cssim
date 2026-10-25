@@ -743,3 +743,63 @@ input:focus, select:focus, textarea:focus {
     :root { --glass: rgba(18, 22, 42, .93); --glass-strong: rgba(24, 28, 50, .96); }
   }
 }
+
+/* ---------------------------------------------------------------- home actions */
+
+/* Three choices, sized so the eye lands on them before anything else on the page.
+   Each is a button rather than a card containing one: the whole tile is the target,
+   which matters most on a phone. */
+.home-actions {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 4px;
+}
+
+.home-action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 118px;
+  padding: 22px 24px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow), 0 1px 0 var(--border-bright) inset;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+
+.home-action:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-bright);
+}
+
+.home-action:focus-visible {
+  outline: 2px solid var(--au-1);
+  outline-offset: 2px;
+}
+
+/* The one thing most worth doing right now carries the accent; the others do not,
+   so there is always a single obvious starting point. */
+.home-action.is-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--au-1), var(--au-2));
+  color: #fff;
+}
+
+.home-action-title { font-size: 20px; font-weight: 650; letter-spacing: -.2px; }
+.home-action-detail { font-size: 14px; line-height: 1.45; color: var(--text-dim); }
+.home-action.is-primary .home-action-detail { color: rgba(255, 255, 255, .88); }
+
+.back-link { margin-bottom: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-action { transition: none; }
+  .home-action:hover { transform: none; }
+}
