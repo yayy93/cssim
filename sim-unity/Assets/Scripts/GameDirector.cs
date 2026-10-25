@@ -29,6 +29,7 @@ namespace Cssim.Sim
         private bool awaitingStart = true;
 
         private Barrier pendingBarrier;
+        private int skipsLeft = GameConfig.SkipsPerFloor;
         private bool debug;
         private Vector2Int lastCell = new Vector2Int(-99, -99);
         private float nextPosLog;
@@ -91,6 +92,7 @@ namespace Cssim.Sim
 
             level = target;
             hp = GameConfig.PlayerMaxHp;
+            skipsLeft = GameConfig.SkipsPerFloor;
             keyHeld = false;
             bossEngaged = false;
             running = true;
@@ -111,7 +113,7 @@ namespace Cssim.Sim
                 maze.Build();
                 player.PlaceAt(maze.StartPosition, maze.StartFacing);
                 hud.ShowBanner("LEVEL " + level, UiKit.Violet, 2.2f);
-                hud.SetHint("Find the access key, then reach the firewall.");
+                SetObjectiveHint();
             }
 
             if (debug)
@@ -156,9 +158,14 @@ namespace Cssim.Sim
                     awaitingStart = false;
                     player.CanMove = true;
                     player.LockPointer(true);
-                    hud.SetHint(level >= GameConfig.BossLevel
-                        ? "Approach the sentinel."
-                        : keyHeld ? "Head for the firewall." : "Find the access key.");
+                    if (level >= GameConfig.BossLevel)
+                    {
+                        hud.SetHint("Approach the sentinel.");
+                    }
+                    else
+                    {
+                        SetObjectiveHint();
+                    }
                 }
                 return;
             }
@@ -223,6 +230,7 @@ namespace Cssim.Sim
                 }
                 Destroy(maze.KeyObject);
                 hud.SetKey(true, false);
+                SetObjectiveHint();
                 hud.ShowBanner("ACCESS KEY ACQUIRED", UiKit.Warn, 2f);
                 hud.SetHint("Head for the firewall.");
                 return;
@@ -238,12 +246,13 @@ namespace Cssim.Sim
                 }
                 else
                 {
-                    hud.SetHint("The firewall holds. Find the access key first.");
+                    hud.SetHint("The firewall holds. Find the access key first.   Barriers cleared "
+                        + ClearedBarriers() + "/" + TotalBarriers());
                 }
             }
             else if (!keyHeld)
             {
-                hud.SetHint("Find the access key.");
+                SetObjectiveHint();
             }
         }
 
@@ -289,6 +298,32 @@ namespace Cssim.Sim
             panel.Ask(scenario, context, accent, resolved);
         }
 
+        /// <summary>
+        /// Opens a question that can be skipped. Skipping costs one of the floor's
+        /// allowance and draws a different question for the same barrier: the barrier still
+        /// has to be answered, so nothing is bypassed, but a question somebody simply cannot
+        /// get stops being a wall.
+        /// </summary>
+        private void OpenSkippablePanel(string context, Color accent, System.Action<bool> resolved,
+            System.Action onSkip)
+        {
+            ScenarioDto scenario = bank.Next(level);
+            if (scenario == null)
+            {
+                hud.SetHint("No questions available for this level.");
+                return;
+            }
+
+            if (debug)
+            {
+                Debug.Log("[cssim] ask " + scenario.id + " skips=" + skipsLeft);
+            }
+
+            player.CanMove = false;
+            player.LockPointer(false);
+            panel.Ask(scenario, context, accent, resolved, skipsLeft, onSkip);
+        }
+
         private void ResumeExploring()
         {
             if (debug)
@@ -302,7 +337,7 @@ namespace Cssim.Sim
 
         private void AskBarrierQuestion()
         {
-            OpenPanel("FIREWALL BARRIER  /  LEVEL " + level, UiKit.Bad, correct =>
+            OpenSkippablePanel("FIREWALL BARRIER  /  LEVEL " + level, UiKit.Bad, correct =>
             {
                 if (correct)
                 {
@@ -310,17 +345,26 @@ namespace Cssim.Sim
                     pendingBarrier?.Clear();
                     pendingBarrier = null;
                     hud.ShowBanner("BARRIER CLEARED", UiKit.Ok, 1.4f);
+                    SetObjectiveHint();
                     ResumeExploring();
                     return;
                 }
 
-                if (!TakeDamage(GameConfig.WrongAnswerDamage))
+                int cost = GameConfig.WrongAnswerDamageFor(level);
+                if (!TakeDamage(cost))
                 {
                     return;
                 }
 
                 // The barrier holds and a different question takes its place.
-                hud.ShowBanner("-" + GameConfig.WrongAnswerDamage + " HP", UiKit.Bad, 1.2f);
+                hud.ShowBanner("-" + cost + " HP", UiKit.Bad, 1.2f);
+                AskBarrierQuestion();
+            },
+            () =>
+            {
+                skipsLeft--;
+                hud.ShowBanner("QUESTION SKIPPED  -  " + skipsLeft + " LEFT", UiKit.Indigo, 1.6f);
+                SetObjectiveHint();
                 AskBarrierQuestion();
             });
         }
@@ -394,19 +438,100 @@ namespace Cssim.Sim
 
             if (lives > 0)
             {
-                panel.Close();
-                hud.ShowBanner("LIFE LOST  -  RESTARTING FLOOR", UiKit.Bad, 2.4f);
                 if (boss != null)
                 {
+                    // The boss fight is a single encounter; losing it means fighting it again.
+                    panel.Close();
+                    hud.ShowBanner("LIFE LOST  -  THE SENTINEL RECOVERS", UiKit.Bad, 2.4f);
                     boss.Reset();
+                    EnterLevel(level);
                 }
-                EnterLevel(level);
+                else
+                {
+                    RespawnOnFloor();
+                }
             }
             else
             {
                 GameOver();
             }
             return false;
+        }
+
+        /// <summary>
+        /// Puts the player back at the start of the floor with full health, leaving the
+        /// floor itself alone.
+        ///
+        /// <para>Losing a life used to rebuild the maze: barriers you had already answered
+        /// came back, the key went back to where it started, and the walk began again. That
+        /// turned one wrong answer near the end of a floor into ten minutes of repeating
+        /// work, which is the difference between a game that is hard and one that is not
+        /// worth finishing.</para>
+        ///
+        /// <para>What a life now costs is position and the walk back, not progress. The
+        /// skip allowance refills, because it is spent per life rather than per floor.</para>
+        /// </summary>
+        private void RespawnOnFloor()
+        {
+            panel.Close();
+            pendingBarrier = null;
+
+            hp = GameConfig.PlayerMaxHp;
+            skipsLeft = GameConfig.SkipsPerFloor;
+
+            player.PlaceAt(maze.StartPosition, maze.StartFacing);
+            player.CanMove = true;
+            player.LockPointer(true);
+
+            hud.SetHealth(hp, lives);
+            hud.SetKey(keyHeld, false);
+            hud.ShowBanner("LIFE LOST  -  BACK TO THE ENTRANCE", UiKit.Bad, 2.4f);
+            SetObjectiveHint();
+            ReportState();
+
+            if (debug)
+            {
+                Debug.Log($"[cssim] respawn level={level} lives={lives} key={keyHeld} "
+                    + $"barriers={ClearedBarriers()}/{TotalBarriers()}");
+            }
+        }
+
+        private int TotalBarriers()
+        {
+            return maze == null ? 0 : maze.Barriers.Count;
+        }
+
+        private int ClearedBarriers()
+        {
+            if (maze == null)
+            {
+                return 0;
+            }
+            int cleared = 0;
+            foreach (Barrier barrier in maze.Barriers)
+            {
+                if (barrier.Cleared)
+                {
+                    cleared++;
+                }
+            }
+            return cleared;
+        }
+
+        /// <summary>
+        /// The one line telling the player what to do next, with how much of the floor is
+        /// behind them. Without it a maze floor gives no sense of progress at all until the
+        /// moment it ends.
+        /// </summary>
+        private void SetObjectiveHint()
+        {
+            if (maze == null)
+            {
+                return;
+            }
+            string objective = keyHeld ? "Reach the firewall." : "Find the access key.";
+            hud.SetHint(objective + "   Barriers cleared " + ClearedBarriers() + "/" + TotalBarriers()
+                + "   Skips left " + skipsLeft);
         }
 
         // ------------------------------------------------------------------ endings
