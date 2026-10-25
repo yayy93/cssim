@@ -527,6 +527,26 @@
       ]));
     });
 
+    // Subjects first: this is the part that answers "what should I do next?".
+    const topicsBody = $('#progress-topics tbody');
+    topicsBody.replaceChildren();
+    const topics = progress.topicProgress || [];
+    if (!topics.length) {
+      topicsBody.appendChild(el('tr', {}, [
+        el('td', { className: 'empty', text: 'No topics yet.', attrs: { colspan: 6 } }),
+      ]));
+    }
+    topics.forEach((topic) => {
+      topicsBody.appendChild(el('tr', {}, [
+        el('td', { text: topic.topic }),
+        el('td', { text: String(topic.labCount) }),
+        el('td', { text: String(topic.attempts) }),
+        el('td', { text: `${topic.bestScore} / ${topic.maxScore}` }),
+        el('td', { text: `${topic.percentage}%` }),
+        el('td', { text: topic.band }),
+      ]));
+    });
+
     const labsBody = $('#progress-labs tbody');
     labsBody.replaceChildren();
     if (!progress.labProgress.length) {

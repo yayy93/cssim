@@ -2,6 +2,7 @@ package com.cssim.web.dto;
 
 import java.util.List;
 
+import com.cssim.model.Difficulty;
 import com.cssim.model.Scenario;
 import com.cssim.model.ScenarioType;
 
@@ -18,6 +19,7 @@ public record ScenarioDto(
         String scenarioText,
         List<EvidenceDto> evidence,
         int points,
+        Difficulty difficulty,
         List<OptionDto> options) {
 
     public static ScenarioDto from(Scenario scenario) {
@@ -30,6 +32,7 @@ public record ScenarioDto(
                 scenario.getScenarioText(),
                 scenario.getEvidence().stream().map(EvidenceDto::from).toList(),
                 scenario.getPoints(),
+                scenario.getDifficulty(),
                 scenario.getOptions().stream().map(OptionDto::from).toList());
     }
 }

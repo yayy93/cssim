@@ -14,5 +14,6 @@ public record ProgressDto(
         int averagePercentage,
         String performanceBand,
         List<LabProgressDto> labProgress,
+        List<TopicProgressDto> topicProgress,
         List<AttemptDto> recentAttempts) {
 }

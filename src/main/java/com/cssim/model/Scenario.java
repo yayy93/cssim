@@ -40,7 +40,29 @@ public class Scenario {
 
     private List<AnswerOption> options = new ArrayList<>();
 
+    /**
+     * How hard this single question is, independent of the lab it belongs to.
+     *
+     * <p>A lab carries its own difficulty, but that describes the lab as a whole. Adaptive
+     * questioning needs to know which individual questions are the gentle ones and which are
+     * the stretch, so it can move a learner up and down inside one sitting.
+     *
+     * <p>Deliberately left null rather than defaulting to beginner. A default would be
+     * indistinguishable from a document written before this field existed, and the
+     * backfill in DataSeeder would skip exactly the scenarios it needs to repair. Readers
+     * treat null as beginner.
+     */
+    private Difficulty difficulty;
+
     public Scenario() {
+    }
+
+    public Difficulty getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(Difficulty difficulty) {
+        this.difficulty = difficulty;
     }
 
     public String getId() {
