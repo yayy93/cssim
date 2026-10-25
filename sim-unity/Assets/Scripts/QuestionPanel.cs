@@ -22,10 +22,15 @@ namespace Cssim.Sim
         private RectTransform optionsArea;
         private Text verdictText;
         private Text contextText;
+        private Text hintText;
+        private Button hintButton;
+        private Button skipButton;
+        private Text skipLabel;
 
         private ApiClient api;
         private ScenarioDto scenario;
         private Action<bool> onResolved;
+        private Action onSkipped;
         private bool busy;
 
         public bool IsOpen { get; private set; }
@@ -57,7 +62,7 @@ namespace Cssim.Sim
             card = panel.rectTransform;
             card.anchorMin = new Vector2(0.5f, 0.5f);
             card.anchorMax = new Vector2(0.5f, 0.5f);
-            card.sizeDelta = new Vector2(1280f, 800f);
+            card.sizeDelta = new Vector2(1280f, 900f);
             card.anchoredPosition = Vector2.zero;
 
             Image accent = UiKit.Block("Accent", card, UiKit.Bad);
@@ -96,8 +101,20 @@ namespace Cssim.Sim
             optionsArea = UiKit.Rect("Options", card);
             UiKit.Place(optionsArea, 40f, 452f, 1200f, 290f);
 
+            // Hidden until asked for, so the hint never pre-empts someone's own reading.
+            hintText = UiKit.Label("Hint", card, "", 20, UiKit.Warn, TextAnchor.UpperLeft);
+            UiKit.Place(hintText.rectTransform, 40f, 748f, 1200f, 56f);
+            hintText.raycastTarget = false;
+
+            hintButton = UiKit.OptionButton(card, "Hint", 40f, 812f, 230f, 48f, UiKit.Warn);
+            hintButton.onClick.AddListener(ShowHint);
+
+            skipButton = UiKit.OptionButton(card, "Skip this question", 286f, 812f, 330f, 48f, UiKit.Indigo);
+            skipButton.onClick.AddListener(Skip);
+            skipLabel = skipButton.GetComponentInChildren<Text>();
+
             verdictText = UiKit.Label("Verdict", card, "", 24, UiKit.TextDim, TextAnchor.LowerLeft);
-            UiKit.Place(verdictText.rectTransform, 40f, 748f, 1200f, 36f);
+            UiKit.Place(verdictText.rectTransform, 640f, 812f, 600f, 48f);
 
             root.gameObject.SetActive(false);
         }
@@ -106,12 +123,27 @@ namespace Cssim.Sim
         /// Opens a question. <paramref name="resolved"/> reports whether it was answered
         /// correctly; the caller decides what a right or wrong answer costs.
         /// </summary>
-        public void Ask(ScenarioDto next, string context, Color accent, Action<bool> resolved)
+        public void Ask(ScenarioDto next, string context, Color accent, Action<bool> resolved,
+            int skipsLeft = 0, Action skipped = null)
         {
             scenario = next;
             onResolved = resolved;
+            onSkipped = skipped;
             busy = false;
             IsOpen = true;
+
+            hintText.text = "";
+            hintButton.gameObject.SetActive(true);
+
+            // Skipping is only offered when there is something to spend and somewhere to
+            // spend it: the boss floor passes no handler, because retreating from the boss
+            // is not a thing the fiction allows.
+            bool canSkip = skipped != null && skipsLeft > 0;
+            skipButton.gameObject.SetActive(canSkip);
+            if (canSkip)
+            {
+                skipLabel.text = "Skip this question  (" + skipsLeft + " left)";
+            }
 
             contextText.text = context;
             contextText.color = accent;
@@ -128,6 +160,33 @@ namespace Cssim.Sim
         {
             IsOpen = false;
             root.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Shows the technique hint for this kind of question. Costs nothing, because it
+        /// names where to look rather than what the answer is.
+        /// </summary>
+        private void ShowHint()
+        {
+            if (busy)
+            {
+                return;
+            }
+            hintText.text = Hints.ForType(scenario != null ? scenario.type : null);
+            hintButton.gameObject.SetActive(false);
+        }
+
+        /// <summary>Hands the question back unanswered, for the caller to replace.</summary>
+        private void Skip()
+        {
+            if (busy || onSkipped == null)
+            {
+                return;
+            }
+            busy = true;
+            Action skipped = onSkipped;
+            onSkipped = null;
+            skipped();
         }
 
         private static string FormatEvidence(ScenarioDto scenario)
