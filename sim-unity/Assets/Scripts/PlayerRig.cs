@@ -14,6 +14,12 @@ namespace Cssim.Sim
         private const float EyeHeight = 1.62f;
         private const float MaxPitch = 78f;
 
+        /// <summary>Vertical travel of the head at a full walking stride, in metres.</summary>
+        private const float BobHeight = 0.045f;
+
+        /// <summary>Strides per second at full speed.</summary>
+        private const float BobRate = 8.4f;
+
         public Camera Eye { get; private set; }
 
         /// <summary>False while a question, transition or end screen is showing.</summary>
@@ -22,6 +28,8 @@ namespace Cssim.Sim
         private CharacterController controller;
         private float pitch;
         private float verticalSpeed;
+        private float bobPhase;
+        private float bobAmount;
 
         public static PlayerRig Create(Transform parent)
         {
@@ -41,7 +49,7 @@ namespace Cssim.Sim
 
             Camera camera = eye.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.02f, 0.025f, 0.05f);
+            camera.backgroundColor = new Color(0.54f, 0.57f, 0.62f);
             camera.fieldOfView = 68f;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 90f;
@@ -49,9 +57,11 @@ namespace Cssim.Sim
             // A lamp on the player, so corridors reveal themselves as they are explored.
             Light torch = eye.AddComponent<Light>();
             torch.type = LightType.Point;
-            torch.color = new Color(0.72f, 0.80f, 1f);
-            torch.range = 11f;
-            torch.intensity = 0.85f;
+            torch.color = new Color(0.86f, 0.90f, 1f);
+            torch.range = 9f;
+            torch.intensity = 0.16f;
+
+            PostFx.Attach(camera);
 
             PlayerRig rig = body.AddComponent<PlayerRig>();
             rig.controller = controller;
@@ -69,7 +79,10 @@ namespace Cssim.Sim
 
             pitch = 0f;
             verticalSpeed = 0f;
+            bobPhase = 0f;
+            bobAmount = 0f;
             Eye.transform.localRotation = Quaternion.identity;
+            Eye.transform.localPosition = new Vector3(0f, EyeHeight, 0f);
         }
 
         public void LockPointer(bool locked)
@@ -103,6 +116,31 @@ namespace Cssim.Sim
             verticalSpeed = controller.isGrounded ? -1f : verticalSpeed + Gravity * Time.deltaTime;
             Vector3 motion = wish * MoveSpeed + Vector3.up * verticalSpeed;
             controller.Move(motion * Time.deltaTime);
+
+            ApplyHeadBob(wish.sqrMagnitude > 0.01f && controller.isGrounded);
+        }
+
+        /// <summary>
+        /// A walking cycle in the camera: the head rises twice per stride and rolls slightly
+        /// into each step. It eases in and out rather than switching on, so stopping does not
+        /// snap the view. Small numbers on purpose — enough to feel, not enough to notice.
+        /// </summary>
+        private void ApplyHeadBob(bool walking)
+        {
+            bobAmount = Mathf.MoveTowards(bobAmount, walking ? 1f : 0f, Time.deltaTime * 4.5f);
+            if (bobAmount <= 0.0001f)
+            {
+                Eye.transform.localPosition = new Vector3(0f, EyeHeight, 0f);
+                return;
+            }
+
+            bobPhase += Time.deltaTime * BobRate * (walking ? 1f : 0.5f);
+
+            float rise = Mathf.Sin(bobPhase) * BobHeight * bobAmount;
+            float sway = Mathf.Cos(bobPhase * 0.5f) * BobHeight * 0.6f * bobAmount;
+
+            Eye.transform.localPosition = new Vector3(sway, EyeHeight + rise, 0f);
+            Eye.transform.localRotation = Quaternion.Euler(pitch, 0f, -sway * 18f);
         }
     }
 }

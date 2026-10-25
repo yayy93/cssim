@@ -39,6 +39,7 @@ namespace Cssim.SimEditor
                 Debug.Log("[cssim] building WebGL simulation into: " + output);
 
                 PinRequiredShaders();
+                EnsurePostProcessResources();
                 ConfigurePlayerSettings();
                 string scene = EnsureScene();
 
@@ -129,6 +130,53 @@ namespace Cssim.SimEditor
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
             PlayerSettings.SetManagedStrippingLevel(
                 UnityEditor.Build.NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
+        }
+
+        /// <summary>
+        /// Copies the post-processing stack's resources asset out of the package and into
+        /// Assets/Resources.
+        ///
+        /// PostProcessLayer needs that asset at runtime, and normally gets it from a field
+        /// set in the inspector. This project has no authored scene to hold such a
+        /// reference, so the asset has to reach the player some other way, and a Resources
+        /// folder is the one route that does not need a scene. Copying it also drags the
+        /// stack's shaders into the build, which Shader.Find alone would not do.
+        /// </summary>
+        private static void EnsurePostProcessResources()
+        {
+            const string source = "Packages/com.unity.postprocessing/PostProcessing/PostProcessResources.asset";
+            const string folder = "Assets/Resources";
+            const string destination = folder + "/PostProcessResources.asset";
+
+            if (File.Exists(destination))
+            {
+                Debug.Log("[cssim] post-processing resources already present");
+                return;
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(source) == null)
+            {
+                Debug.LogWarning("[cssim] post-processing package not found at " + source
+                    + "; the build will run without post effects");
+                return;
+            }
+
+            if (!Directory.Exists(folder))
+            {
+                Directory.CreateDirectory(folder);
+                AssetDatabase.Refresh();
+            }
+
+            if (AssetDatabase.CopyAsset(source, destination))
+            {
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[cssim] copied post-processing resources into " + destination);
+            }
+            else
+            {
+                Debug.LogWarning("[cssim] could not copy post-processing resources");
+            }
         }
 
         private static void PinRequiredShaders()
