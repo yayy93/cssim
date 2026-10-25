@@ -2,6 +2,8 @@ package com.cssim.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,6 +58,61 @@ public class DataSeeder implements CommandLineRunner {
         }
         seedUsers();
         seedLabs();
+        backfillTopicsAndDifficulty();
+    }
+
+    /**
+     * Fills in metadata added after a database was first seeded.
+     *
+     * <p>{@link #seedLabs()} deliberately does nothing once labs exist, so that an
+     * administrator's edits survive a restart. That rule is right, but it means fields
+     * introduced later never reach an existing installation, and an un-tagged catalogue
+     * silently degrades the features built on those fields: adaptive questioning falls back
+     * to treating everything as beginner, and every topic collapses into its category.
+     *
+     * <p>This fills only what is still empty, matching on title, so it cannot overwrite a
+     * value somebody has deliberately set. It is safe to run on every start, and does
+     * nothing at all on a database that is already complete.
+     */
+    private void backfillTopicsAndDifficulty() {
+        Map<String, SeedLab> byTitle = LabContent.all().stream()
+                .collect(Collectors.toMap(seed -> seed.lab().getTitle(), seed -> seed, (a, b) -> a));
+
+        int labsTagged = 0;
+        int scenariosTagged = 0;
+
+        for (Lab lab : labRepository.findAll()) {
+            SeedLab seed = byTitle.get(lab.getTitle());
+            if (seed == null) {
+                continue;
+            }
+
+            if (lab.getTopic() == null || lab.getTopic().isBlank()) {
+                lab.setTopic(seed.lab().getTopic());
+                labRepository.save(lab);
+                labsTagged++;
+            }
+
+            Map<Integer, Scenario> seedByOrder = seed.scenarios().stream()
+                    .collect(Collectors.toMap(Scenario::getOrderIndex, scenario -> scenario, (a, b) -> a));
+
+            for (Scenario stored : scenarioRepository.findByLabIdOrderByOrderIndexAsc(lab.getId())) {
+                if (stored.getDifficulty() != null) {
+                    continue;
+                }
+                Scenario authored = seedByOrder.get(stored.getOrderIndex());
+                if (authored == null) {
+                    continue;
+                }
+                stored.setDifficulty(authored.getDifficulty());
+                scenarioRepository.save(stored);
+                scenariosTagged++;
+            }
+        }
+
+        if (labsTagged > 0 || scenariosTagged > 0) {
+            log.info("Backfilled topic on {} labs and difficulty on {} scenarios", labsTagged, scenariosTagged);
+        }
     }
 
     private void seedUsers() {

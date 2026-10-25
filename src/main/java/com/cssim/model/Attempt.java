@@ -41,6 +41,15 @@ public class Attempt {
 
     private List<UserResponse> responses = new ArrayList<>();
 
+    /**
+     * The difficulty this learner is currently being asked at, within this sitting.
+     *
+     * <p>Starts at the lab's own level and moves one step per answer: up when they are
+     * right, down when they are wrong. Kept on the attempt rather than the user so a bad
+     * run in one lab does not follow someone into another.
+     */
+    private Difficulty currentLevel = Difficulty.BEGINNER;
+
     public Attempt() {
     }
 
@@ -50,6 +59,28 @@ public class Attempt {
         this.labTitle = lab.getTitle();
         this.maxScore = maxScore;
         this.totalScenarios = totalScenarios;
+        this.currentLevel = lab.getDifficulty() == null ? Difficulty.BEGINNER : lab.getDifficulty();
+    }
+
+    public Difficulty getCurrentLevel() {
+        return currentLevel;
+    }
+
+    public void setCurrentLevel(Difficulty currentLevel) {
+        this.currentLevel = currentLevel;
+    }
+
+    /**
+     * Moves the level one step after an answer, stopping at the ends of the scale.
+     *
+     * <p>One step at a time on purpose. Jumping straight to advanced on a single lucky
+     * guess, or down to beginner on one slip, reads as the system over-reacting.
+     */
+    public void adjustLevel(boolean correct) {
+        Difficulty[] scale = Difficulty.values();
+        int index = currentLevel == null ? 0 : currentLevel.ordinal();
+        int moved = correct ? index + 1 : index - 1;
+        currentLevel = scale[Math.max(0, Math.min(scale.length - 1, moved))];
     }
 
     public String getId() {

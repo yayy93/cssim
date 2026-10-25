@@ -2,9 +2,11 @@ package com.cssim.service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -16,6 +18,7 @@ import com.cssim.exception.NotFoundException;
 import com.cssim.model.AnswerOption;
 import com.cssim.model.Attempt;
 import com.cssim.model.AttemptStatus;
+import com.cssim.model.Difficulty;
 import com.cssim.model.Lab;
 import com.cssim.model.Role;
 import com.cssim.model.Scenario;
@@ -81,6 +84,8 @@ public class AttemptService {
         attempt.getResponses().add(new UserResponse(scenarioId, selectedOptionId, grade.correct(),
                 grade.pointsAwarded()));
         attempt.setScore(scoringService.totalScore(attempt.getResponses()));
+        // Move the learner before the next question is asked for.
+        attempt.adjustLevel(grade.correct());
         attemptRepository.save(attempt);
 
         return new FeedbackDto(
@@ -92,6 +97,47 @@ public class AttemptService {
                 attempt.getResponses().size(),
                 attempt.getTotalScenarios(),
                 attempt.getResponses().size() >= attempt.getTotalScenarios());
+    }
+
+    /**
+     * The next question to put in front of this learner, chosen by how they are doing.
+     *
+     * <p>Prefers an unanswered scenario at the attempt's current level. When that level is
+     * exhausted it widens outwards to the nearest level that still has something left,
+     * rather than ending the lab early: every scenario is still asked exactly once, so the
+     * score remains comparable between learners. What adapts is the <em>order</em>, which
+     * is what decides whether a lab feels like a slope or a wall.
+     *
+     * @return the chosen scenario, or empty when every scenario has been answered
+     */
+    public Optional<Scenario> nextScenario(String attemptId, String userId) {
+        Attempt attempt = requireOwnedAttempt(attemptId, userId, Role.USER);
+        if (attempt.getStatus() == AttemptStatus.COMPLETED) {
+            return Optional.empty();
+        }
+
+        List<Scenario> remaining = labService.scenariosFor(attempt.getLabId()).stream()
+                .filter(scenario -> !attempt.hasAnswered(scenario.getId()))
+                .toList();
+        if (remaining.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Difficulty target = attempt.getCurrentLevel() == null
+                ? Difficulty.BEGINNER
+                : attempt.getCurrentLevel();
+
+        // Closest level first, then earliest in the authored order so the choice is
+        // deterministic and a given run can be reproduced when debugging.
+        return remaining.stream()
+                .min(Comparator
+                        .comparingInt((Scenario scenario) -> distance(scenario.getDifficulty(), target))
+                        .thenComparingInt(Scenario::getOrderIndex));
+    }
+
+    private static int distance(Difficulty actual, Difficulty target) {
+        Difficulty left = actual == null ? Difficulty.BEGINNER : actual;
+        return Math.abs(left.ordinal() - target.ordinal());
     }
 
     /** FR-9 and FR-10: close the attempt and persist the final score. */
