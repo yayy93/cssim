@@ -207,7 +207,18 @@
     </div>
     <div class="progress-track"><div class="progress-fill" id="lab-progress"></div></div>
 
-    <article class="scenario-card">
+    <!-- Shown once at the start of a lab: what it covers and what to look out for. -->
+    <article class="intro-card" id="lab-intro" hidden>
+      <h2>Before you start</h2>
+      <p class="intro-text" id="intro-text"></p>
+      <h3>What to look out for</h3>
+      <ul class="intro-tips" id="intro-tips"></ul>
+      <p class="hint" id="intro-length"></p>
+      <button class="btn btn-primary" type="button" id="intro-start">Start the first question</button>
+    </article>
+
+    <article class="scenario-card" id="scenario-card">
+      <p class="scenario-count" id="scenario-count"></p>
       <h2 id="scenario-title"></h2>
       <p class="scenario-text" id="scenario-text"></p>
       <div class="evidence" id="scenario-evidence"></div>
@@ -216,8 +227,7 @@
         <button class="btn btn-primary" type="submit" id="submit-answer">Submit answer</button>
       </form>
       <div class="feedback" id="feedback" hidden>
-        <p class="feedback-verdict" id="feedback-verdict"></p>
-        <p class="feedback-text" id="feedback-text"></p>
+        <div id="feedback-body" aria-live="polite"></div>
         <button class="btn btn-primary" id="next-scenario">Next</button>
       </div>
     </article>
@@ -226,6 +236,7 @@
   <!-- ---------------------------------------------------------------- results -->
   <section class="view" id="view-result" hidden>
     <h1 id="result-title"></h1>
+    <p class="lede" id="result-message"></p>
     <div class="result-summary">
       <div class="result-score">
         <span class="result-percent" id="result-percent"></span>
@@ -236,11 +247,95 @@
         <div><dt>Correct</dt><dd id="result-correct"></dd></div>
       </dl>
     </div>
-    <h2>Review</h2>
+    <h2>Your takeaways</h2>
+    <p class="muted">One thing to remember from each question. Open "Why?" for the full explanation.</p>
     <ol class="review" id="result-review"></ol>
     <div class="row-actions">
       <button class="btn btn-primary" data-view="labs">Back to labs</button>
       <button class="btn btn-quiet" data-view="progress">View progress</button>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- escape game -->
+  <!-- Played in the page (js/escape.js): flat shapes on a canvas, redrawn only on a move. -->
+  <section class="view" id="view-escape" hidden>
+    <button class="btn btn-quiet btn-small back-link" data-view="home">&larr; Home</button>
+    <div class="escape-head">
+      <div>
+        <h1>Escape game</h1>
+        <p class="lede">Find the access key, answer the questions at each barrier, and reach the firewall. It's practice, so it never changes your official score.</p>
+      </div>
+    </div>
+
+    <div class="escape-layout">
+      <div class="escape-stage">
+        <div class="screen escape-screen">
+          <canvas id="escape-canvas" aria-label="Your view of the maze" role="img"></canvas>
+          <div class="hud" aria-hidden="true">
+            <div class="hud-left"><span class="hud-level" id="eh-level"></span><span class="hud-key" id="eh-key"></span></div>
+            <div class="hud-score"><span id="eh-score">0</span><small>SCORE</small></div>
+            <div class="hud-right">
+              <span class="hud-hp-label" id="eh-hp"></span>
+              <span class="hud-hp"><span id="eh-hp-fill"></span></span>
+              <span class="hud-lives" id="eh-lives"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="boss-bar escape-boss" id="escape-boss" hidden>
+            <span class="boss-name">FIREWALL SENTINEL</span>
+            <span class="boss-track"><span id="eb-fill"></span></span>
+            <span class="boss-hp" id="eb-hp"></span>
+          </div>
+          <p class="escape-banner" id="escape-banner" hidden></p>
+
+          <!-- A question at a barrier or the sentinel. -->
+          <div class="escape-question" id="escape-question" hidden>
+            <div class="eq-card" role="dialog" aria-modal="true" aria-labelledby="eq-title">
+              <p class="eq-context" id="eq-context"></p>
+              <h2 id="eq-title"></h2>
+              <p class="scenario-text" id="eq-text"></p>
+              <div class="evidence" id="eq-evidence"></div>
+              <div class="options eq-options" id="eq-options"></div>
+              <div class="feedback" id="eq-result" hidden>
+                <div id="eq-feedback" aria-live="polite"></div>
+                <button class="btn btn-primary" type="button" id="eq-continue">Continue</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-end" id="escape-end" hidden>
+            <div class="eq-card">
+              <h2 id="escape-end-title"></h2>
+              <p class="scenario-text" id="escape-end-text"></p>
+              <p class="escape-final"><span id="escape-end-score">0</span> points</p>
+              <div class="row-actions">
+                <button class="btn btn-primary" type="button" id="escape-again">Play again</button>
+                <button class="btn" type="button" data-view="home">Back to home</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="escape-status" id="escape-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <aside class="escape-side">
+        <div class="escape-map-wrap" id="escape-map-wrap">
+          <h2>Map</h2>
+          <canvas class="escape-map" id="escape-map" aria-label="Map of the cells you have seen" role="img"></canvas>
+          <p class="hint"><span class="key-dot key-gold"></span> Key <span class="key-dot key-blue"></span> Firewall <span class="key-line"></span> Barrier</p>
+        </div>
+
+        <div class="escape-move" id="escape-move" aria-label="Move">
+          <button class="btn move-btn" type="button" data-move="forward" aria-label="Step forward">&uarr;<span>Forward</span></button>
+          <button class="btn move-btn" type="button" data-move="left" aria-label="Turn left">&#8630;<span>Turn left</span></button>
+          <button class="btn move-btn" type="button" data-move="right" aria-label="Turn right">&#8631;<span>Turn right</span></button>
+          <button class="btn move-btn" type="button" data-move="back" aria-label="Step back">&darr;<span>Back</span></button>
+        </div>
+        <div class="escape-fight" id="escape-fight" hidden>
+          <button class="btn btn-primary btn-large" type="button">Answer a question</button>
+          <p class="hint">Each right answer hits the sentinel. A wrong one costs you 20 health.</p>
+        </div>
+        <p class="hint escape-keys">Keyboard: arrow keys or W A S D.</p>
+      </aside>
     </div>
   </section>
 
@@ -293,6 +388,8 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="/js/tour.js" defer></script>
+<script src="/js/feedback.js"></script>
+<script src="/js/escape.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>

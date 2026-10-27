@@ -19,14 +19,14 @@
   --good-soft: #e8f6ec;
   --mid: #8a5600;
   --mid-soft: #fdf1d8;
-  /* Lesson palette: solid, matte "crayon box" colours, one per lesson. Green and orange-red
-     are left out on purpose; they mean correct and wrong. */
-  --lesson-1: #2c5fd4; --lesson-1-ink: #ffffff;
-  --lesson-2: #f2b822; --lesson-2-ink: #1b1d22;
-  --lesson-3: #12877f; --lesson-3-ink: #ffffff;
-  --lesson-4: #7a4cc2; --lesson-4-ink: #ffffff;
-  --lesson-5: #d4456e; --lesson-5-ink: #ffffff;
-  --lesson-6: #f08a2a; --lesson-6-ink: #1b1d22;
+  /* Lesson palette: one solid, muted colour per lesson. Green and orange-red are left out on
+     purpose; they mean correct and wrong. */
+  --lesson-1: #3a5fc2; --lesson-1-ink: #ffffff;
+  --lesson-2: #d4a12a; --lesson-2-ink: #1b1d22;
+  --lesson-3: #1f7d75; --lesson-3-ink: #ffffff;
+  --lesson-4: #6b4fae; --lesson-4-ink: #ffffff;
+  --lesson-5: #b94a6b; --lesson-5-ink: #ffffff;
+  --lesson-6: #cf7a35; --lesson-6-ink: #1b1d22;
   --gold: #c98a12;
   --scene-sky: #ffffff;
   --scene-wall: #e6e9ee;
@@ -60,12 +60,12 @@
     --good-soft: #34473b;
     --mid: #f3c46b;
     --mid-soft: #4a4232;
-    --lesson-1: #7f9ef0; --lesson-1-ink: #1b1d22;
-    --lesson-2: #f2c652; --lesson-2-ink: #1b1d22;
-    --lesson-3: #4fbcb2; --lesson-3-ink: #1b1d22;
-    --lesson-4: #ad8ce6; --lesson-4-ink: #1b1d22;
-    --lesson-5: #ec88a4; --lesson-5-ink: #1b1d22;
-    --lesson-6: #f5a861; --lesson-6-ink: #1b1d22;
+    --lesson-1: #8aa3e6; --lesson-1-ink: #1b1d22;
+    --lesson-2: #e2bb5e; --lesson-2-ink: #1b1d22;
+    --lesson-3: #5fb0a8; --lesson-3-ink: #1b1d22;
+    --lesson-4: #a78fd8; --lesson-4-ink: #1b1d22;
+    --lesson-5: #dd8aa3; --lesson-5-ink: #1b1d22;
+    --lesson-6: #e6a26b; --lesson-6-ink: #1b1d22;
     --gold: #f3c46b;
     --scene-sky: #2b2d33;
     --scene-wall: #3d4049;
@@ -95,12 +95,12 @@
   --good-soft: #34473b;
   --mid: #f3c46b;
   --mid-soft: #4a4232;
-  --lesson-1: #7f9ef0; --lesson-1-ink: #1b1d22;
-  --lesson-2: #f2c652; --lesson-2-ink: #1b1d22;
-  --lesson-3: #4fbcb2; --lesson-3-ink: #1b1d22;
-  --lesson-4: #ad8ce6; --lesson-4-ink: #1b1d22;
-  --lesson-5: #ec88a4; --lesson-5-ink: #1b1d22;
-  --lesson-6: #f5a861; --lesson-6-ink: #1b1d22;
+  --lesson-1: #8aa3e6; --lesson-1-ink: #1b1d22;
+  --lesson-2: #e2bb5e; --lesson-2-ink: #1b1d22;
+  --lesson-3: #5fb0a8; --lesson-3-ink: #1b1d22;
+  --lesson-4: #a78fd8; --lesson-4-ink: #1b1d22;
+  --lesson-5: #dd8aa3; --lesson-5-ink: #1b1d22;
+  --lesson-6: #e6a26b; --lesson-6-ink: #1b1d22;
   --gold: #f3c46b;
   --scene-sky: #2b2d33;
   --scene-wall: #3d4049;

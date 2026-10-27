@@ -51,6 +51,50 @@
     });
   }
 
+  /** A few plain things to look out for, by lab topic, shown before the first question. */
+  const TOPIC_TIPS = {
+    Phishing: [
+      'Check the sender\'s real address, not just the name that shows.',
+      'Be wary of a deadline or a threat. Pressure is the trick.',
+      'Look at where a link really goes before you click it.',
+    ],
+    URLs: [
+      'Read a web address from right to left. The real site is just before the first single slash.',
+      'Watch for look-alike spellings, like the digit 1 in place of the letter l.',
+      'A padlock means the connection is private, not that the site is honest.',
+    ],
+    Passwords: [
+      'Length beats complexity. A long passphrase is stronger than a short jumble.',
+      'Never reuse a password. One leak opens every account that shares it.',
+      'A password manager remembers them so you don\'t have to.',
+    ],
+    MFA: [
+      'Never read out or forward a sign-in code, even to someone who says they are IT.',
+      'Only approve a sign-in prompt if you just tried to sign in yourself.',
+      'An app or a security key is safer than a text message code.',
+    ],
+    'Social engineering': [
+      'Someone with a real reason can wait while you check who they are.',
+      'Call back on a number you already know, not one they give you.',
+      'Found USB drives and people following you through doors are deliberate tricks.',
+    ],
+    'Log analysis': [
+      'Look for patterns, like many failed sign-ins and then one that works.',
+      'Notice times and places that don\'t add up, like two countries an hour apart.',
+      'Regular check-ins at odd hours can be malware calling home.',
+    ],
+  };
+  const DEFAULT_TIPS = [
+    'Slow down. Most attacks work by making you rush.',
+    'Ask what the message wants you to do, and why.',
+    'When in doubt, check through a route you already trust.',
+  ];
+
+  /** The signed-in learner's name, for feedback that talks to them. */
+  function learnerName() {
+    return state.user && state.user.username ? state.user.username : 'there';
+  }
+
   class ApiError extends Error {
     constructor(status, body) {
       super((body && body.message) || `Request failed (${status})`);
@@ -299,22 +343,46 @@
       if (attempt.answeredCount >= scenarios.length) {
         return finishLab();
       }
+      state.streak = 0;
       if (attempt.answeredCount > 0) {
-        toast(`Resuming at scenario ${attempt.answeredCount + 1}.`);
+        toast(`Welcome back. Picking up at question ${attempt.answeredCount + 1}.`);
+        renderScenario();
+      } else {
+        renderIntro(labId);
       }
-      renderScenario();
       showView('lab');
     } catch (error) {
       handleError(error);
     }
   }
 
+  /** The "before you start" card: what the lab covers and what to look out for. */
+  function renderIntro(labId) {
+    const lab = state.labs.find((l) => l.id === labId) || {};
+    $('#lab-title').textContent = state.attempt.labTitle;
+    $('#lab-position').textContent = `${state.scenarios.length} questions`;
+    $('#lab-score').textContent = state.attempt.score;
+    $('#lab-progress').style.width = '0%';
+
+    $('#intro-text').textContent = lab.description || '';
+    const tips = $('#intro-tips');
+    tips.replaceChildren();
+    (TOPIC_TIPS[lab.topic] || DEFAULT_TIPS).forEach((tip) => tips.appendChild(el('li', { text: tip })));
+    $('#intro-length').textContent = `${state.scenarios.length} questions. You get feedback after each one, and you can stop and come back any time.`;
+
+    $('#lab-intro').hidden = false;
+    $('#scenario-card').hidden = true;
+  }
+
   function renderScenario() {
     const scenario = state.scenarios[state.index];
     state.answered = false;
+    $('#lab-intro').hidden = true;
+    $('#scenario-card').hidden = false;
+    $('#scenario-count').textContent = `Question ${state.index + 1} of ${state.scenarios.length}`;
 
     $('#lab-title').textContent = state.attempt.labTitle;
-    $('#lab-position').textContent = `Scenario ${state.index + 1} of ${state.scenarios.length}`;
+    $('#lab-position').textContent = `Question ${state.index + 1} of ${state.scenarios.length}`;
     $('#lab-score').textContent = state.attempt.score;
     $('#lab-progress').style.width = `${(state.index / state.scenarios.length) * 100}%`;
 
@@ -383,6 +451,12 @@
       renderScenario();
     });
 
+    $('#intro-start').addEventListener('click', () => {
+      renderScenario();
+      const first = $('#scenario-options input');
+      if (first) first.focus();
+    });
+
     $('#exit-lab').addEventListener('click', () => {
       toast('Progress saved. You can resume this lab later.');
       openLabs();
@@ -404,16 +478,22 @@
       else if (id === selectedOptionId) label.classList.add('is-wrong');
     });
 
-    const verdict = $('#feedback-verdict');
-    verdict.className = `feedback-verdict ${feedback.correct ? 'ok' : 'bad'}`;
-    verdict.textContent = feedback.correct
-      ? `Correct - ${feedback.pointsAwarded} points`
-      : 'Not quite - 0 points';
+    state.streak = feedback.correct ? (state.streak || 0) + 1 : 0;
+    const scenario = state.scenarios[state.index];
+    const textOf = (id) => (scenario.options.find((o) => o.id === id) || {}).text;
+    window.Feedback.render($('#feedback-body'), {
+      correct: feedback.correct,
+      name: learnerName(),
+      points: feedback.pointsAwarded,
+      picked: textOf(selectedOptionId),
+      best: textOf(feedback.correctOptionId),
+      explanation: feedback.explanation,
+      streak: state.streak,
+    });
 
-    $('#feedback-text').textContent = feedback.explanation || '';
     $('#next-scenario').textContent = feedback.answeredCount >= feedback.totalScenarios
-      ? 'See results'
-      : 'Next scenario';
+      ? 'See my results'
+      : 'Next question';
     $('#submit-answer').hidden = true;
     $('#feedback').hidden = false;
     $('#feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -431,7 +511,14 @@
 
   function renderResult(result) {
     paintLesson(result.labId);
-    $('#result-title').textContent = `${result.labTitle} - complete`;
+    $('#result-title').textContent = `${result.labTitle} complete`;
+    const name = learnerName();
+    const missed = result.totalScenarios - result.correctCount;
+    $('#result-message').textContent = result.percentage >= 80
+      ? `Great work, ${name}. You got ${result.correctCount} of ${result.totalScenarios} right.`
+      : result.percentage >= 50
+        ? `Good effort, ${name}. You got ${result.correctCount} of ${result.totalScenarios}. Read the ${missed === 1 ? 'one' : missed} you missed below, then try again.`
+        : `Thanks for sticking with it, ${name}. Read the takeaways below, then try again. Most people improve a lot on a second go.`;
     $('#result-percent').textContent = `${result.percentage}%`;
     $('#result-band').textContent = result.performanceBand;
     $('#result-points').textContent = `${result.score} / ${result.maxScore}`;
@@ -439,15 +526,29 @@
 
     const review = $('#result-review');
     review.replaceChildren();
-    result.review.forEach((item) => {
+    // Missed questions first: they are the ones worth reading.
+    const ordered = result.review.slice().sort((a, b) => Number(a.correct) - Number(b.correct));
+    ordered.forEach((item) => {
       const children = [
         el('h3', { text: item.title }),
-        el('p', { className: 'review-answer', text: `Your answer: ${item.selectedOptionText || '-'}` }),
+        el('p', {
+          className: 'review-answer',
+          text: item.correct
+            ? 'You got this one.'
+            : `You picked "${item.selectedOptionText || 'nothing'}". The safer answer is "${item.correctOptionText || '-'}".`,
+        }),
       ];
-      if (!item.correct) {
-        children.push(el('p', { className: 'review-answer', text: `Correct answer: ${item.correctOptionText || '-'}` }));
+      if (item.explanation) {
+        const { first, rest } = window.Feedback.takeaway(item.explanation);
+        const remember = el('p', { className: 'fb-remember' });
+        remember.append(el('strong', { text: 'Remember: ' }), first);
+        children.push(remember);
+        if (rest) {
+          const why = el('details', { className: 'fb-why' });
+          why.append(el('summary', { text: 'Why?' }), el('p', { text: rest }));
+          children.push(why);
+        }
       }
-      if (item.explanation) children.push(el('p', { text: item.explanation }));
 
       review.appendChild(el('li', {}, [
         el('div', { className: `review-item ${item.correct ? 'ok' : 'bad'}` }, children),
@@ -493,7 +594,7 @@
     if (unfinished) {
       host.appendChild(homeAction({
         title: 'Continue',
-        detail: `${unfinished.labTitle} — picked up where you stopped`,
+        detail: `${unfinished.labTitle}. Pick up where you stopped.`,
         primary: true,
         onPick: () => startLab(unfinished.labId),
       }));
@@ -506,13 +607,11 @@
       onPick: () => openLabs(),
     }));
 
-    if (state.simAvailable) {
-      host.appendChild(homeAction({
-        title: 'Practice maze',
-        detail: 'Firewall Escape: find the key and answer a question at every barrier',
-        onPick: () => { window.location.href = '/sim/index.html'; },
-      }));
-    }
+    host.appendChild(homeAction({
+      title: 'Escape game',
+      detail: 'Find the key and answer a question at every barrier. Practice only, it never changes your score.',
+      onPick: () => openEscape(),
+    }));
   }
 
   function homeAction({ title, detail, primary = false, onPick }) {
@@ -522,6 +621,13 @@
     ]);
     card.addEventListener('click', onPick);
     return card;
+  }
+
+  // ---------------------------------------------------------------- escape game
+
+  function openEscape() {
+    showView('escape');
+    window.EscapeGame.open(state.user);
   }
 
   // ---------------------------------------------------------------- progress
@@ -917,6 +1023,7 @@
       const view = node.dataset.view;
       if (view === 'home') openHome();
       else if (view === 'labs') openLabs();
+      else if (view === 'escape') openEscape();
       else if (view === 'progress') openProgress();
       else if (view === 'admin') openAdmin();
     }));

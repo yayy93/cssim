@@ -354,7 +354,7 @@ namespace Cssim.Sim
             optionsArea.gameObject.SetActive(false);
             feedbackArea.gameObject.SetActive(true);
 
-            titleText.text = result.labTitle + " - complete";
+            titleText.text = result.labTitle + " complete";
             promptText.text = "Your result has been saved to your training record.";
             evidenceText.text =
                 "<color=#8FA0C4>Score       </color>   " + result.score + " / " + result.maxScore + "\n" +
