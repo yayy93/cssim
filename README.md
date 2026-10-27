@@ -116,6 +116,23 @@ buttons and answer options are at least 48px tall, and wording stays plain.
 Administrators can add, edit, and delete labs and scenarios from the **Manage labs** screen
 or the admin API, with no redeploy.
 
+## The escape game (in the website)
+
+The escape run is also built into the website, so anyone signed in can play it from Home with
+nothing to install. It is `js/escape.js`: three maze floors and a sentinel floor with the same
+rules as the Unity version, drawn as flat shapes on a canvas in the site's own colours, so it
+follows light and dark mode and matches the landing page previews.
+
+- **Light by design.** It only redraws after a step, a turn or an answer. There is no animation
+  loop and no 3D library, and the canvas is capped at 1.5x pixel density, so it runs on older
+  laptops and phones.
+- **Works anywhere.** Arrow keys or W A S D on a computer, big on-screen buttons on a phone, and
+  a map of the squares you have already seen.
+- **Practice only.** Questions come from `/api/scenarios` and are graded by
+  `/api/scenarios/{id}/answer`, which never records anything against the official score.
+- **Feedback teaches.** After each answer you see what you picked, the safer answer, one line to
+  remember and a "Why?" for the full explanation (`js/feedback.js`, shared with the lessons).
+
 ## The Unity escape run (optional)
 
 `sim-unity/` is a Unity 6 project that turns the same question bank into a first-person
