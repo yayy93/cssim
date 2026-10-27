@@ -2,8 +2,8 @@
    Colours, type, buttons, the header and the theme toggle come from theme.css, shared with
    the landing page. Single stylesheet, no build step. */
 
-/* Lessons use solid fills and solid "raised paper" edges: no gradients, no soft glossy
-   shadows. --lesson comes from the .lesson-N class (theme.css). */
+/* Lessons use flat, solid colour and thin borders: no gradients, nothing glossy.
+   --lesson comes from the .lesson-N class (theme.css). */
 :root { --line-strong: color-mix(in srgb, var(--ink) 20%, var(--page)); }
 
 /* ------------------------------------------------------------------ layout */
@@ -143,13 +143,12 @@ input:focus, select:focus, textarea:focus {
 }
 .back-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-/* The form sits on a solid sunflower edge, like paper on a coloured card. */
 .auth-card {
   padding: 28px;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
-  border-radius: 16px;
-  box-shadow: 0 7px 0 var(--lesson);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
 }
 .auth-card .btn-primary { width: 100%; }
 
@@ -176,7 +175,7 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 .tab:hover { color: var(--ink); }
-.tab.is-active { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 2px 0 var(--line-strong); }
+.tab.is-active { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20, 24, 33, 0.12); }
 
 /* Game run-through: stacked still slides, one visible at a time (js/tour.js). */
 .tour { margin: 0; }
@@ -188,10 +187,10 @@ input:focus, select:focus, textarea:focus {
   aspect-ratio: 4 / 3;
   margin-top: 16px;
   overflow: hidden;
-  border: 2px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: var(--scene-sky);
-  box-shadow: 0 6px 0 var(--line-strong);
+  box-shadow: none;
   transform: rotate(-0.8deg);
 }
 
@@ -227,7 +226,7 @@ input:focus, select:focus, textarea:focus {
   gap: 8px;
   min-height: 44px;
   padding: 0 14px 0 6px;
-  border: 2px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
@@ -267,7 +266,7 @@ input:focus, select:focus, textarea:focus {
 /* ------------------------------------------------------------------ home */
 
 /* Three big choices after signing in. Each whole tile is the button, which matters most on
-   a phone. The one most worth doing right now is solid; the others are white paper. */
+   a phone. The one most worth doing right now is solid; the others are plain cards. */
 .home-actions {
   display: grid;
   gap: 24px;
@@ -281,10 +280,10 @@ input:focus, select:focus, textarea:focus {
   gap: 6px;
   min-height: 124px;
   padding: 22px 24px;
-  border: 2px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 6px 0 var(--line-strong);
+  box-shadow: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -292,15 +291,13 @@ input:focus, select:focus, textarea:focus {
   transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
 }
 .home-action:hover { border-color: var(--ink-soft); }
-.home-action:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line-strong); }
 
+.home-action.is-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .home-action.is-primary {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 65%, #000);
 }
-.home-action.is-primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 65%, #000); }
 
 .home-action-title { font-size: 1.3rem; font-weight: 700; }
 .home-action-detail { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
@@ -311,7 +308,6 @@ input:focus, select:focus, textarea:focus {
 
 @media (prefers-reduced-motion: reduce) {
   .home-action { transition: none; }
-  .home-action:active { transform: none; }
 }
 
 /* ------------------------------------------------------------------ lab list */
@@ -322,49 +318,38 @@ input:focus, select:focus, textarea:focus {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
-/* Each lesson is a workbook card: a solid coloured top with a big number, white paper below,
-   and a darker edge of the same colour underneath. */
+/* Each lesson is a plain card with its colour in one place, the number chip, so lessons are
+   easy to tell apart without the page feeling like a workbook. */
 .lab-card {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--paper);
-  border: 2px solid var(--lesson);
-  border-radius: 16px;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--lesson) 70%, #000);
-}
-
-.lab-card-top {
-  display: flex;
-  align-items: center;
   gap: 14px;
-  min-height: 92px;
-  padding: 16px 18px;
-  background: var(--lesson);
-  color: var(--lesson-ink);
+  padding: 22px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  transition: border-color 0.15s ease;
 }
+.lab-card:hover { border-color: var(--lesson); }
+
+.lab-card-top { display: flex; align-items: center; gap: 12px; }
 
 .lesson-num {
   display: grid;
   place-items: center;
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1.6rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--lesson);
+  color: var(--lesson-ink);
+  font-size: 1.1rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.lab-card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
-  padding: 20px 22px 22px;
-}
-.lab-card h3 { margin: 0; font-size: 1.25rem; }
+.lab-card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; }
+.lab-card h3 { margin: 0; font-size: 1.2rem; }
 .lab-card-body p { color: var(--ink-soft); font-size: 1rem; flex: 1; }
 .lab-card-body p.hint { flex: none; font-size: 0.92rem; }
 
@@ -383,29 +368,15 @@ input:focus, select:focus, textarea:focus {
 }
 .tag::first-letter { text-transform: uppercase; }
 
-/* On a lesson's coloured top the tags are little white stickers. */
-.lab-card-top .tag { background: var(--paper); color: var(--ink); }
+.card-actions { margin: 4px 0 0; align-items: center; }
 
-.card-actions { margin: 6px 0 0; align-items: center; }
-
-/* Lesson buttons are solid and pressable: a darker edge that shrinks when pushed. */
+/* Lesson buttons take the lesson's colour, flat. */
 .lab-card .btn-primary,
 .scenario-card .btn-primary,
-#view-result .btn-primary {
-  background: var(--lesson);
-  color: var(--lesson-ink);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--lesson) 65%, #000);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
-}
+#view-result .btn-primary { background: var(--lesson); color: var(--lesson-ink); }
 .lab-card .btn-primary:hover,
 .scenario-card .btn-primary:hover,
-#view-result .btn-primary:hover { background: var(--lesson); }
-.lab-card .btn-primary:active,
-.scenario-card .btn-primary:active,
-#view-result .btn-primary:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--lesson) 65%, #000);
-}
+#view-result .btn-primary:hover { background: color-mix(in srgb, var(--lesson) 86%, #000); }
 
 /* The escape game launcher, laid slightly askew like the previews on the landing page. */
 .sim-card {
@@ -417,9 +388,9 @@ input:focus, select:focus, textarea:focus {
   margin-bottom: 32px;
   padding: 24px 28px;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
-  box-shadow: 0 6px 0 var(--line-strong);
+  box-shadow: none;
   transform: rotate(-0.5deg);
 }
 .sim-card h3 { margin: 0 0 6px; font-size: 1.3rem; }
@@ -457,9 +428,8 @@ input:focus, select:focus, textarea:focus {
 .runner-head .btn-quiet:hover { background: color-mix(in srgb, var(--lesson-ink) 14%, transparent); }
 
 .progress-track {
-  height: 16px;
+  height: 10px;
   margin: 20px 0 28px;
-  border: 2px solid var(--line-strong);
   border-radius: 99px;
   background: var(--page-alt);
   overflow: hidden;
@@ -476,11 +446,44 @@ input:focus, select:focus, textarea:focus {
 .scenario-card {
   padding: 32px;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
-  box-shadow: 0 6px 0 var(--line-strong);
+  box-shadow: none;
 }
 .scenario-card h2 { margin: 0 0 10px; font-size: 1.5rem; }
+.scenario-count { margin: 0 0 6px; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; }
+
+/* "Before you start": what the lab covers and three things to look out for. */
+.intro-card {
+  padding: 32px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+}
+.intro-card h2 { margin: 0 0 10px; font-size: 1.5rem; }
+.intro-card h3 { margin: 22px 0 10px; font-size: 1.1rem; }
+.intro-text { color: var(--ink-soft); font-size: 1.1rem; max-width: 62ch; }
+.intro-tips { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.intro-tips li {
+  position: relative;
+  padding: 12px 16px 12px 44px;
+  border-radius: 10px;
+  background: var(--page-alt);
+  font-size: 1.05rem;
+}
+.intro-tips li::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 19px;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--lesson);
+}
+.intro-card .hint { margin-bottom: 18px; }
+.intro-card .btn-primary { background: var(--lesson); color: var(--lesson-ink); }
+.intro-card .btn-primary:hover { background: color-mix(in srgb, var(--lesson) 86%, #000); }
 .scenario-text { color: var(--ink-soft); margin: 0 0 22px; font-size: 1.1rem; }
 
 /* The thing being inspected: an email header, a URL, a log extract. */
@@ -499,17 +502,16 @@ input:focus, select:focus, textarea:focus {
 
 .options { display: grid; gap: 14px; margin: 0 0 26px; padding: 0; border: 0; }
 
-/* Answers are chunky tiles with a solid edge underneath. */
+/* Answers are large tiles, easy to tap. */
 .option {
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 60px;
   padding: 14px 18px;
-  border: 2px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 3px 0 var(--line-strong);
   font-size: 1.05rem;
   cursor: pointer;
   transition: border-color 0.12s ease, background-color 0.12s ease;
@@ -521,20 +523,17 @@ input:focus, select:focus, textarea:focus {
 .options:not(.is-locked) .option:has(input:checked) {
   border-color: var(--ink);
   background: var(--page-alt);
-  box-shadow: 0 3px 0 var(--ink);
 }
 
 .option.is-correct,
 .options.is-locked .option.is-correct:hover {
   border-color: var(--good);
   background: var(--good-soft);
-  box-shadow: 0 3px 0 var(--good);
 }
 .option.is-wrong,
 .options.is-locked .option.is-wrong:hover {
   border-color: var(--flag);
   background: var(--flag-soft);
-  box-shadow: 0 3px 0 var(--flag);
 }
 
 .options.is-locked .option { cursor: default; }
@@ -542,19 +541,48 @@ input:focus, select:focus, textarea:focus {
 
 .feedback { padding-top: 22px; border-top: 2px dashed var(--line-strong); }
 
-/* The verdict is a solid sticker: green for right, orange-red for wrong. */
-.feedback-verdict {
-  display: inline-block;
+/* Feedback after an answer (js/feedback.js): a short personal verdict, what you picked, one
+   line to remember, and the full explanation behind "Why?". Used by lessons and the game. */
+.fb-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
   margin: 0 0 12px;
-  padding: 6px 14px;
-  border-radius: 10px;
-  color: var(--paper);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
-.feedback-verdict.ok { background: var(--good); }
-.feedback-verdict.bad { background: var(--flag); }
-.feedback-text { margin: 0 0 22px; font-size: 1.05rem; }
+.fb-verdict.ok { color: var(--good); }
+.fb-verdict.bad { color: var(--flag); }
+.fb-points {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--page-alt);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.fb-streak { margin: -4px 0 12px; color: var(--ink-soft); font-weight: 500; }
+.fb-pick { margin: 0 0 12px; font-size: 1.05rem; }
+.fb-remember {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--page-alt);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.fb-why { margin: 0 0 18px; }
+.fb-why summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.fb-why p { margin: 6px 0 0; color: var(--ink-soft); line-height: 1.6; }
+.feedback .btn-primary { margin-top: 4px; }
 
 /* ------------------------------------------------------------------ results */
 
@@ -566,9 +594,9 @@ input:focus, select:focus, textarea:focus {
   margin-top: 20px;
   padding: 20px;
   background: var(--paper);
-  border: 2px solid var(--lesson);
-  border-radius: 16px;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--lesson) 70%, #000);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: none;
 }
 
 /* The score sits on a solid block of the lesson's colour. */
@@ -597,7 +625,7 @@ input:focus, select:focus, textarea:focus {
 .review-item {
   padding: 16px 20px;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-left: 6px solid var(--line-strong);
   border-radius: 12px;
 }
@@ -606,6 +634,134 @@ input:focus, select:focus, textarea:focus {
 .review-item h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .review-item p { margin: 4px 0; font-size: 1rem; }
 .review-answer { color: var(--ink-soft); }
+
+/* ------------------------------------------------------------------ escape game */
+
+.escape-head .lede { margin-bottom: 20px; }
+
+.escape-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 24px;
+  align-items: start;
+}
+
+.escape-screen {
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  font-size: clamp(10px, 1.6cqw, 15px);
+}
+.escape-screen canvas { display: block; width: 100%; height: 100%; }
+
+.escape-boss { top: 26%; }
+
+.escape-banner {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.6em 1.4em;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  font-size: 1.6em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.escape-status {
+  min-height: 1.6em;
+  margin: 12px 2px 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.escape-side { display: grid; gap: 20px; }
+.escape-map-wrap h2 { margin: 0 0 8px; font-size: 1rem; }
+.escape-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--scene-sky);
+}
+.escape-map-wrap .hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 0.88rem; }
+.key-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.key-gold { background: var(--gold); }
+.key-blue { background: var(--accent); }
+.key-line { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--flag); }
+
+/* Big, labelled buttons for moving: the same on a laptop and a phone. */
+.escape-move {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    ".    fwd   ."
+    "left back right";
+  gap: 8px;
+}
+.move-btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px 4px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.move-btn span { font-size: 0.78rem; font-weight: 600; }
+.move-btn[data-move="forward"] { grid-area: fwd; }
+.move-btn[data-move="left"] { grid-area: left; }
+.move-btn[data-move="back"] { grid-area: back; }
+.move-btn[data-move="right"] { grid-area: right; }
+.escape-fight .btn { width: 100%; }
+.escape-fight .hint { margin-top: 10px; }
+.escape-keys { font-size: 0.9rem; }
+
+/* Questions and the end screen open over the whole page, so they fit on a phone too. */
+.escape-question,
+.escape-end {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--page) 70%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.eq-card {
+  width: 100%;
+  max-width: 660px;
+  padding: 28px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font-size: 1.125rem;
+}
+.eq-card h2 { margin: 0 0 8px; font-size: 1.4rem; }
+.eq-context { margin: 0 0 4px; color: var(--flag); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.eq-options .option { width: 100%; text-align: left; font: inherit; font-size: 1.05rem; color: var(--ink); }
+.escape-final { margin: 6px 0 4px; font-size: 1.6rem; font-weight: 700; }
+.escape-final span { color: var(--accent); }
+
+@media (max-width: 860px) {
+  .escape-layout { grid-template-columns: 1fr; }
+  .escape-side { grid-template-columns: 1fr 1fr; align-items: start; }
+  .escape-map-wrap { order: 2; }
+  .escape-screen { aspect-ratio: 4 / 3; font-size: clamp(9px, 2.4cqw, 14px); }
+}
+@media (max-width: 520px) {
+  .escape-side { grid-template-columns: 1fr; }
+  .escape-map-wrap { max-width: 260px; }
+  .eq-card { padding: 20px; }
+}
 
 /* ------------------------------------------------------------------ progress */
 
