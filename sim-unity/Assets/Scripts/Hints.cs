@@ -20,7 +20,7 @@ namespace Cssim.Sim
             switch (scenarioType)
             {
                 case "PHISHING_EMAIL":
-                    return "Read the sender's domain one character at a time — a digit standing in for a "
+                    return "Read the sender's domain one character at a time. A digit standing in for a "
                         + "letter is the usual trick. Then ask what the message wants you to do in a hurry.";
 
                 case "URL_INSPECTION":

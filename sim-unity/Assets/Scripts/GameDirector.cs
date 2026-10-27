@@ -363,7 +363,7 @@ namespace Cssim.Sim
             () =>
             {
                 skipsLeft--;
-                hud.ShowBanner("QUESTION SKIPPED  -  " + skipsLeft + " LEFT", UiKit.Indigo, 1.6f);
+                hud.ShowBanner("QUESTION SKIPPED: " + skipsLeft + " LEFT", UiKit.Indigo, 1.6f);
                 SetObjectiveHint();
                 AskBarrierQuestion();
             });
@@ -442,7 +442,7 @@ namespace Cssim.Sim
                 {
                     // The boss fight is a single encounter; losing it means fighting it again.
                     panel.Close();
-                    hud.ShowBanner("LIFE LOST  -  THE SENTINEL RECOVERS", UiKit.Bad, 2.4f);
+                    hud.ShowBanner("LIFE LOST: THE SENTINEL RECOVERS", UiKit.Bad, 2.4f);
                     boss.Reset();
                     EnterLevel(level);
                 }
@@ -485,7 +485,7 @@ namespace Cssim.Sim
 
             hud.SetHealth(hp, lives);
             hud.SetKey(keyHeld, false);
-            hud.ShowBanner("LIFE LOST  -  BACK TO THE ENTRANCE", UiKit.Bad, 2.4f);
+            hud.ShowBanner("LIFE LOST: BACK TO THE ENTRANCE", UiKit.Bad, 2.4f);
             SetObjectiveHint();
             ReportState();
 
