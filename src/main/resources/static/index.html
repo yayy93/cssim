@@ -4,33 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cybersecurity Training Simulator</title>
+  <script src="/js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/game-preview.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
 
-<!-- Aurora backdrop: purely decorative, sits behind everything. -->
-<div class="aurora" aria-hidden="true">
-  <span class="aurora-band aurora-1"></span>
-  <span class="aurora-band aurora-2"></span>
-  <span class="aurora-band aurora-3"></span>
-  <span class="aurora-band aurora-4"></span>
-  <span class="aurora-grain"></span>
-</div>
+<a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true">CS</span>
-    <span class="brand-text">Cybersecurity Training Simulator</span>
-  </div>
-  <nav class="nav" id="nav" hidden>
-    <button class="nav-link" data-view="labs">Labs</button>
-    <button class="nav-link" data-view="progress">Progress</button>
-    <button class="nav-link" data-view="admin" id="nav-admin" hidden>Manage labs</button>
-  </nav>
-  <div class="user-chip" id="user-chip" hidden>
-    <span id="user-name"></span>
-    <span class="role-tag" id="user-role"></span>
-    <button class="btn btn-quiet" id="logout-btn">Sign out</button>
+<header class="site-header">
+  <div class="container header-row">
+    <a class="wordmark" href="/">Cybersecurity <span>Training Simulator</span></a>
+
+    <nav class="nav" id="nav" aria-label="Main" hidden>
+      <button class="nav-link" data-view="labs">Labs</button>
+      <button class="nav-link" data-view="progress">Progress</button>
+      <button class="nav-link" data-view="admin" id="nav-admin" hidden>Manage labs</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch colour theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="theme-label" id="theme-label">Dark mode</span>
+      </button>
+      <div class="user-chip" id="user-chip" hidden>
+        <span class="user-name" id="user-name"></span>
+        <span class="role-tag" id="user-role"></span>
+        <button class="btn btn-small" id="logout-btn">Sign out</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -38,7 +45,14 @@
 
   <!-- ---------------------------------------------------------------- sign in -->
   <section class="view" id="view-auth">
-    <div class="auth-card">
+    <div class="auth-layout">
+      <div class="auth-intro">
+        <h1>Hi! Come on in.</h1>
+        <p class="lede">Sign in to pick up where you left off, or make a free account. It takes less than a minute, and your first lesson is ready when you are.</p>
+        <a class="back-link" href="/">&larr; Back to home</a>
+      </div>
+
+      <div class="auth-card lesson-2">
       <div class="tabs">
         <button class="tab is-active" data-tab="login">Sign in</button>
         <button class="tab" data-tab="register">Create account</button>
@@ -70,6 +84,96 @@
         <p class="form-error" id="register-error" role="alert" hidden></p>
         <button class="btn btn-primary" type="submit">Create account</button>
       </form>
+      </div>
+
+      <!-- A quick run-through of the escape game: three still pictures that fade from one to the
+           next (js/tour.js). No video and no 3D, so it is light on phones and older laptops. -->
+      <figure class="tour" data-tour aria-label="A quick look at the escape game">
+        <figcaption class="tour-caption">
+          <h2>There's an escape game, too.</h2>
+          <p>Practice what you learn by finding your way out of a maze.</p>
+        </figcaption>
+
+        <div class="tour-frame">
+          <div class="screen tour-slide is-active" role="img" aria-label="Step 1: walking through the maze toward an orange barrier, with the access key glowing behind it">
+              <img class="shot shot-light" src="/images/game/maze-light.jpg" alt="" width="1800" height="900" loading="lazy" decoding="async">
+              <img class="shot shot-dark" src="/images/game/maze-dark.jpg" alt="" width="1800" height="900" loading="lazy" decoding="async">
+            <div aria-hidden="true">
+              <div class="hud">
+                <div class="hud-left"><span class="hud-level">LEVEL 1 / 3</span><span class="hud-key">KEY: not found</span></div>
+                <div class="hud-score"><span>300</span><small>SCORE</small></div>
+                <div class="hud-right">
+                  <span class="hud-hp-label">100 / 100</span>
+                  <span class="hud-hp"><span style="width: 100%"></span></span>
+                  <span class="hud-lives"><i></i><i></i><i></i></span>
+                </div>
+              </div>
+              <span class="reticle"></span>
+              <p class="game-hint">Find the access key.</p>
+            </div>
+          </div>
+
+          <div class="screen tour-slide" role="img" aria-label="Step 2: a security question at the barrier, answered correctly for 100 points" aria-hidden="true">
+              <img class="shot shot-light" src="/images/game/question-light.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+              <img class="shot shot-dark" src="/images/game/question-dark.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <div aria-hidden="true">
+              <div class="hud">
+                <div class="hud-left"><span class="hud-level">LEVEL 2 / 3</span><span class="hud-key">KEY: acquired</span></div>
+                <div class="hud-score"><span>900</span><small>SCORE</small></div>
+                <div class="hud-right">
+                  <span class="hud-hp-label">80 / 100</span>
+                  <span class="hud-hp"><span style="width: 80%"></span></span>
+                  <span class="hud-lives"><i></i><i></i><i></i></span>
+                </div>
+              </div>
+              <div class="q-shade">
+                <div class="q-card">
+                  <p class="q-context">FIREWALL BARRIER</p>
+                  <p class="q-title">A USB drive in the car park</p>
+                  <ul class="q-options">
+                    <li>Plug it in to find the owner</li>
+                    <li>Check it on your personal laptop instead</li>
+                    <li class="is-right">Hand it to IT or security without connecting it</li>
+                    <li>Throw it in the nearest bin</li>
+                  </ul>
+                  <p class="q-verdict">CORRECT +100 points</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen tour-slide" role="img" aria-label="Step 3: the firewall sentinel on the final floor, down to 200 of 350 health" aria-hidden="true">
+              <img class="shot shot-light" src="/images/game/boss-light.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+              <img class="shot shot-dark" src="/images/game/boss-dark.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async">
+            <div aria-hidden="true">
+              <div class="hud">
+                <div class="hud-left"><span class="hud-level">FINAL FLOOR / BOSS</span></div>
+                <div class="hud-score"><span>2,100</span><small>SCORE</small></div>
+                <div class="hud-right">
+                  <span class="hud-hp-label">60 / 100</span>
+                  <span class="hud-hp"><span style="width: 60%"></span></span>
+                  <span class="hud-lives"><i></i><i></i><i class="is-lost"></i></span>
+                </div>
+              </div>
+              <div class="boss-bar">
+                <span class="boss-name">FIREWALL SENTINEL</span>
+                <span class="boss-track"><span style="width: 57.14%"></span></span>
+                <span class="boss-hp">200 / 350</span>
+              </div>
+              <p class="game-hint">Right answers hit it for 50.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tour-controls">
+          <ol class="tour-steps">
+            <li><button class="tour-step lesson-1" type="button" aria-current="step"><span>1</span> Explore</button></li>
+            <li><button class="tour-step lesson-2" type="button"><span>2</span> Answer</button></li>
+            <li><button class="tour-step lesson-5" type="button"><span>3</span> Win</button></li>
+          </ol>
+          <button class="btn btn-quiet btn-small tour-pause" type="button" aria-pressed="false">Pause</button>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -172,6 +276,7 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="/js/tour.js" defer></script>
 <script src="/js/app.js"></script>
 </body>
 </html>
