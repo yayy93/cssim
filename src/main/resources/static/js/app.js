@@ -33,6 +33,24 @@
     return node;
   }
 
+  /** How many colours the lesson palette in theme.css has (.lesson-1 to .lesson-6). */
+  const LESSON_COLOURS = 6;
+
+  /** Each lab gets a lesson colour by its place in the list, so the order is stable. */
+  function lessonClass(labId) {
+    const index = state.labs.findIndex((lab) => lab.id === labId);
+    return `lesson-${(Math.max(index, 0) % LESSON_COLOURS) + 1}`;
+  }
+
+  /** Colours the lab runner and the results page in the current lesson's colour. */
+  function paintLesson(labId) {
+    ['#view-lab', '#view-result'].forEach((selector) => {
+      const view = $(selector);
+      [...view.classList].filter((name) => name.startsWith('lesson-')).forEach((name) => view.classList.remove(name));
+      view.classList.add(lessonClass(labId));
+    });
+  }
+
   class ApiError extends Error {
     constructor(status, body) {
       super((body && body.message) || `Request failed (${status})`);
@@ -210,24 +228,29 @@
       return;
     }
 
-    state.labs.forEach((lab) => {
+    state.labs.forEach((lab, index) => {
       const start = el('button', { className: 'btn btn-primary', text: 'Start lab' });
       start.addEventListener('click', () => startLab(lab.id));
 
       const actions = el('div', { className: 'row-actions card-actions' }, [start]);
 
-      grid.appendChild(el('article', { className: 'lab-card' }, [
-        el('div', { className: 'lab-tags' }, [
-          el('span', { className: `tag tag-${lab.difficulty}`, text: lab.difficulty }),
-          el('span', { className: 'tag', text: lab.category }),
+      grid.appendChild(el('article', { className: `lab-card ${lessonClass(lab.id)}` }, [
+        el('div', { className: 'lab-card-top' }, [
+          el('span', { className: 'lesson-num', text: String(index + 1), attrs: { 'aria-hidden': 'true' } }),
+          el('div', { className: 'lab-tags' }, [
+            el('span', { className: `tag tag-${lab.difficulty}`, text: lab.difficulty }),
+            el('span', { className: 'tag', text: lab.category }),
+          ]),
         ]),
-        el('h3', { text: lab.title }),
-        el('p', { text: lab.description }),
-        el('p', {
-          className: 'hint',
-          text: `${lab.scenarioCount} scenario${lab.scenarioCount === 1 ? '' : 's'} - ${lab.totalPoints} points`,
-        }),
-        actions,
+        el('div', { className: 'lab-card-body' }, [
+          el('h3', { text: lab.title }),
+          el('p', { text: lab.description }),
+          el('p', {
+            className: 'hint',
+            text: `${lab.scenarioCount} scenario${lab.scenarioCount === 1 ? '' : 's'} - ${lab.totalPoints} points`,
+          }),
+          actions,
+        ]),
       ]));
     });
   }
@@ -270,6 +293,7 @@
 
       state.attempt = attempt;
       state.scenarios = scenarios;
+      paintLesson(labId);
       // Resuming: the server already knows how many scenarios were answered.
       state.index = Math.min(attempt.answeredCount, scenarios.length - 1);
       if (attempt.answeredCount >= scenarios.length) {
@@ -406,6 +430,7 @@
   }
 
   function renderResult(result) {
+    paintLesson(result.labId);
     $('#result-title').textContent = `${result.labTitle} - complete`;
     $('#result-percent').textContent = `${result.percentage}%`;
     $('#result-band').textContent = result.performanceBand;

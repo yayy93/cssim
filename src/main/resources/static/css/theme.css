@@ -1,0 +1,306 @@
+/* Shared design for the landing page and the app: colours, type, buttons, header, theme toggle.
+   Light palette on :root; dark palette follows the OS unless the visitor picks one
+   (js/theme.js sets data-theme). Page layouts live in landing.css and styles.css. */
+
+:root {
+  --page: #ffffff;
+  --page-alt: #f6f7f9;
+  --paper: #ffffff;
+  --ink: #16181d;
+  --ink-soft: #4d515b;
+  --line: #e3e5ea;
+  --accent: #2450d3;
+  --accent-hover: #1b3fae;
+  --accent-ink: #ffffff;
+  --accent-soft: #eaf0ff;
+  --flag: #c2410f;
+  --flag-soft: #fff0e8;
+  --good: #1f7a3d;
+  --good-soft: #e8f6ec;
+  --mid: #8a5600;
+  --mid-soft: #fdf1d8;
+  /* Lesson palette: solid, matte "crayon box" colours, one per lesson. Green and orange-red
+     are left out on purpose; they mean correct and wrong. */
+  --lesson-1: #2c5fd4; --lesson-1-ink: #ffffff;
+  --lesson-2: #f2b822; --lesson-2-ink: #1b1d22;
+  --lesson-3: #12877f; --lesson-3-ink: #ffffff;
+  --lesson-4: #7a4cc2; --lesson-4-ink: #ffffff;
+  --lesson-5: #d4456e; --lesson-5-ink: #ffffff;
+  --lesson-6: #f08a2a; --lesson-6-ink: #1b1d22;
+  --gold: #c98a12;
+  --scene-sky: #ffffff;
+  --scene-wall: #e6e9ee;
+  --scene-floor: #d6dbe3;
+  --scene-ceiling: #f6f7f9;
+  --scene-edge: #9ba3b2;
+  --scene-core: #ffd3c0;
+  --shadow: 0 1px 2px rgba(20, 24, 33, 0.05), 0 12px 32px rgba(20, 24, 33, 0.08);
+
+  --font: "Lexend", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 12px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #2b2d33;
+    --page-alt: #31343b;
+    --paper: #383b43;
+    --ink: #f2f1ee;
+    --ink-soft: #c3c4c8;
+    --line: #4a4d56;
+    --accent: #93b2ff;
+    --accent-hover: #adc4ff;
+    --accent-ink: #182033;
+    --accent-soft: #3b4359;
+    --flag: #ffa27f;
+    --flag-soft: #4b3c37;
+    --good: #8fdca7;
+    --good-soft: #34473b;
+    --mid: #f3c46b;
+    --mid-soft: #4a4232;
+    --lesson-1: #7f9ef0; --lesson-1-ink: #1b1d22;
+    --lesson-2: #f2c652; --lesson-2-ink: #1b1d22;
+    --lesson-3: #4fbcb2; --lesson-3-ink: #1b1d22;
+    --lesson-4: #ad8ce6; --lesson-4-ink: #1b1d22;
+    --lesson-5: #ec88a4; --lesson-5-ink: #1b1d22;
+    --lesson-6: #f5a861; --lesson-6-ink: #1b1d22;
+    --gold: #f3c46b;
+    --scene-sky: #2b2d33;
+    --scene-wall: #3d4049;
+    --scene-floor: #25272c;
+    --scene-ceiling: #303238;
+    --scene-edge: #5e626d;
+    --scene-core: #ffdacd;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.24);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #2b2d33;
+  --page-alt: #31343b;
+  --paper: #383b43;
+  --ink: #f2f1ee;
+  --ink-soft: #c3c4c8;
+  --line: #4a4d56;
+  --accent: #93b2ff;
+  --accent-hover: #adc4ff;
+  --accent-ink: #182033;
+  --accent-soft: #3b4359;
+  --flag: #ffa27f;
+  --flag-soft: #4b3c37;
+  --good: #8fdca7;
+  --good-soft: #34473b;
+  --mid: #f3c46b;
+  --mid-soft: #4a4232;
+  --lesson-1: #7f9ef0; --lesson-1-ink: #1b1d22;
+  --lesson-2: #f2c652; --lesson-2-ink: #1b1d22;
+  --lesson-3: #4fbcb2; --lesson-3-ink: #1b1d22;
+  --lesson-4: #ad8ce6; --lesson-4-ink: #1b1d22;
+  --lesson-5: #ec88a4; --lesson-5-ink: #1b1d22;
+  --lesson-6: #f5a861; --lesson-6-ink: #1b1d22;
+  --gold: #f3c46b;
+  --scene-sky: #2b2d33;
+  --scene-wall: #3d4049;
+  --scene-floor: #25272c;
+  --scene-ceiling: #303238;
+  --scene-edge: #5e626d;
+  --scene-core: #ffdacd;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.24);
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Anything with the hidden attribute stays hidden, even if a class gives it a display. */
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.125rem;            /* 18px: comfortable for younger and older readers */
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-weight: 700; }
+p  { margin: 0; }
+
+a { color: var(--accent); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 8px;
+  z-index: 20;
+  text-decoration: none;
+  font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--ink-soft); }
+
+/* A plain .btn is the outlined secondary button. */
+.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger) { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):hover { border-color: var(--ink-soft); }
+
+.btn-quiet { background: transparent; color: var(--ink-soft); }
+.btn-quiet:hover { color: var(--ink); background: var(--page-alt); }
+
+.btn-danger { background: transparent; color: var(--flag); border-color: color-mix(in srgb, var(--flag) 45%, transparent); }
+.btn-danger:hover { background: var(--flag-soft); }
+
+.btn-small { min-height: 40px; padding: 0 14px; font-size: 0.95rem; }
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-large { min-height: 56px; padding: 0 28px; font-size: 1.1rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------------------------------------------------------------- header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--page) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 76px;
+}
+
+.wordmark {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.wordmark span { font-weight: 400; color: var(--ink-soft); }
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--ink); }
+
+/* Show the moon in light mode (switch to dark) and the sun in dark mode. */
+.icon-sun { display: none; }
+:root[data-theme="dark"] .icon-sun { display: block; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .icon-moon { display: none; }
+}
+
+/* ------------------------------------------------------- paper + tilts */
+
+/* A sheet of paper laid on the page, slightly askew. */
+.paper {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.tilt-left  { transform: rotate(-1.2deg); }
+.tilt-right { transform: rotate(1.2deg); }
+
+/* ------------------------------------------------------------- lessons */
+
+/* Anything inside .lesson-N picks up that lesson's colour as --lesson / --lesson-ink. */
+:root { --lesson: var(--accent); --lesson-ink: var(--accent-ink); }
+.lesson-1 { --lesson: var(--lesson-1); --lesson-ink: var(--lesson-1-ink); }
+.lesson-2 { --lesson: var(--lesson-2); --lesson-ink: var(--lesson-2-ink); }
+.lesson-3 { --lesson: var(--lesson-3); --lesson-ink: var(--lesson-3-ink); }
+.lesson-4 { --lesson: var(--lesson-4); --lesson-ink: var(--lesson-4-ink); }
+.lesson-5 { --lesson: var(--lesson-5); --lesson-ink: var(--lesson-5-ink); }
+.lesson-6 { --lesson: var(--lesson-6); --lesson-ink: var(--lesson-6-ink); }
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 640px) {
+  .container { padding-inline: 18px; }
+  .wordmark { font-size: 1rem; }
+  .wordmark span, .theme-label { display: none; }
+  .header-row { gap: 8px; }
+  .theme-toggle { padding: 0 6px; }
+  .header-actions { gap: 6px; }
+  .header-actions .btn { padding: 0 13px; min-height: 44px; font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
+}

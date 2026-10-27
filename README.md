@@ -27,7 +27,7 @@ flow. Demo passwords are for local development only.
 | Framework | Spring Boot 4.1.1 (Spring Web MVC) |
 | Database | MongoDB via Spring Data MongoDB |
 | Security | Spring Security, session-based, BCrypt password hashing |
-| Frontend | Hand-written HTML, CSS, and JavaScript (no build step), styled as Aurora UI |
+| Frontend | Hand-written HTML, CSS, and JavaScript (no build step) |
 | Tests | JUnit 5, Mockito, AssertJ |
 | Build | Maven (wrapper included, no local Maven install needed) |
 
@@ -87,23 +87,20 @@ a separate `cssim-test` database and does not seed.
 
 ## Look and feel
 
-The interface is Aurora UI: drifting gradient light behind frosted-glass panels. Four
-blurred colour bands sit in a fixed layer behind the page (`.aurora` in `index.html`) and
-drift on long, offset animations; surfaces above them are translucent with
-`backdrop-filter`, so the colour reads through the content rather than only around it.
+The landing page (`/` for visitors) and the signed-in app share one design: a plain white
+page, content on "paper" cards, and the Lexend typeface, which was designed for easy
+reading. The audience includes children and older learners, so text starts at 18px,
+buttons and answer options are at least 48px tall, and wording stays plain.
 
-Three things kept it usable rather than merely decorative:
-
-- **Green is reserved for "correct".** The ambient palette is violet, indigo, cyan, and
-  pink only. An earlier mint band tinted whole cards green and competed with the
-  correct/incorrect answer states, so it was replaced with indigo.
-- **Motion is optional.** `prefers-reduced-motion: reduce` stops the drift entirely.
-- **Glass degrades safely.** Where `backdrop-filter` is unsupported, an `@supports` block
-  swaps the panels to near-opaque so text never sits on a bare gradient.
-
-Both colour schemes are supported and follow the operating system via
-`prefers-color-scheme`; all colours are defined as custom properties at the top of
-`styles.css`, so retuning the palette means editing the `--au-*` tokens.
+- **One theme for every page.** Colours, type, buttons, the header and the theme toggle
+  live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
+  `css/styles.css`. Retuning the palette means editing the tokens at the top of `theme.css`.
+- **Light and dark mode.** Pages follow the operating system until someone presses the
+  toggle in the header; that choice is remembered in the browser.
+- **Green means correct, orange-red means wrong.** No other part of the UI uses those two
+  colours for decoration, so answer feedback is never ambiguous.
+- **Game previews are pictures.** The escape game previews on the landing page are still
+  images rendered once from the game's real geometry, so visitors' browsers never run 3D.
 
 ## The labs
 

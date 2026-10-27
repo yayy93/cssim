@@ -5,16 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cybersecurity Training Simulator</title>
   <meta name="description" content="Short, hands-on lessons that teach people of every age to spot phishing, fake links, and online scams.">
-  <script>
-    // Apply a saved theme before first paint so the page never flashes the wrong colours.
-    try {
-      var saved = localStorage.getItem('cssim-theme');
-      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-    } catch (e) { /* storage blocked: follow the system setting */ }
-  </script>
+  <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/game-preview.css">
   <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
@@ -188,7 +184,7 @@
               </div>
             </div>
             <span class="reticle" aria-hidden="true"></span>
-            <p class="hint" aria-hidden="true">Find the access key.</p>
+            <p class="game-hint" aria-hidden="true">Find the access key.</p>
           </div>
           <figcaption><strong>Explore the maze.</strong> Barriers sit on the only path to the access key, so you can't walk around them.</figcaption>
         </figure>
@@ -250,7 +246,7 @@
               <span class="boss-hp">200 / 350</span>
             </div>
             <span class="reticle" aria-hidden="true"></span>
-            <p class="hint" aria-hidden="true">Approach the sentinel. Right answers hit it for 50.</p>
+            <p class="game-hint" aria-hidden="true">Approach the sentinel. Right answers hit it for 50.</p>
           </div>
           <figcaption><strong>Beat the sentinel.</strong> On the final floor every right answer knocks 50 off its 350 health.</figcaption>
         </figure>
@@ -280,29 +276,5 @@
   </div>
 </footer>
 
-<script>
-  (function () {
-    var root = document.documentElement;
-    var label = document.getElementById('theme-label');
-    var media = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function isDark() {
-      return root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
-    }
-    function render() {
-      // The button names the mode it switches *to*, which is clearer than an unlabeled icon.
-      label.textContent = isDark() ? 'Light mode' : 'Dark mode';
-    }
-
-    document.getElementById('theme-toggle').addEventListener('click', function () {
-      var next = isDark() ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try { localStorage.setItem('cssim-theme', next); } catch (e) { /* not saved, still applied */ }
-      render();
-    });
-    media.addEventListener('change', render);
-    render();
-  })();
-</script>
 </body>
 </html>
