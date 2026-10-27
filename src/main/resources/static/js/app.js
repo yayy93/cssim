@@ -154,7 +154,7 @@
         const user = await api('/api/auth/login', { method: 'POST', body: data });
         setSession(user);
         event.target.reset();
-        await openLabs();
+        await openHome();
       } catch (error) {
         errorNode.textContent = error.message;
         errorNode.hidden = false;
@@ -455,6 +455,75 @@
     });
   }
 
+  // ---------------------------------------------------------------- home
+
+  async function openHome() {
+    showView('home');
+    // Practice maze is only offered when the Unity build exists, so probe before rendering.
+    await detectSimulation();
+    if (!state.labs.length) {
+      try {
+        state.labs = await api('/api/labs');
+      } catch (_) {
+        // Non-fatal: the lab list is only needed for the count in the lede.
+      }
+    }
+    await detectSimulation();
+    $('#home-greeting').textContent = state.user ? `Welcome back, ${state.user.username}` : 'Welcome back';
+
+    // The unfinished attempt, if there is one, decides whether Continue is offered at all.
+    let unfinished = null;
+    try {
+      const progress = await api('/api/users/me/progress');
+      unfinished = (progress.recentAttempts || []).find((a) => a.status !== 'COMPLETED') || null;
+    } catch (_) {
+      // A home screen that cannot reach progress should still offer the other two actions.
+      unfinished = null;
+    }
+
+    renderHomeActions(unfinished);
+  }
+
+  function renderHomeActions(unfinished) {
+    const host = $('#home-actions');
+    host.replaceChildren();
+
+    // Continue comes first when it exists: resuming is the cheapest useful thing to do,
+    // and burying it is what makes people start over and lose their place.
+    if (unfinished) {
+      host.appendChild(homeAction({
+        title: 'Continue',
+        detail: `${unfinished.labTitle} — picked up where you stopped`,
+        primary: true,
+        onPick: () => startLab(unfinished.labId),
+      }));
+    }
+
+    host.appendChild(homeAction({
+      title: 'Start a lab',
+      detail: 'Work through scenarios and get an explanation after every answer',
+      primary: !unfinished,
+      onPick: () => openLabs(),
+    }));
+
+    if (state.simAvailable) {
+      host.appendChild(homeAction({
+        title: 'Practice maze',
+        detail: 'Firewall Escape: find the key and answer a question at every barrier',
+        onPick: () => { window.location.href = '/sim/index.html'; },
+      }));
+    }
+  }
+
+  function homeAction({ title, detail, primary = false, onPick }) {
+    const card = el('button', { className: `home-action${primary ? ' is-primary' : ''}` }, [
+      el('span', { className: 'home-action-title', text: title }),
+      el('span', { className: 'home-action-detail', text: detail }),
+    ]);
+    card.addEventListener('click', onPick);
+    return card;
+  }
+
   // ---------------------------------------------------------------- progress
 
   async function openProgress() {
@@ -480,6 +549,26 @@
       stats.appendChild(el('div', { className: 'stat' }, [
         el('div', { className: 'stat-value', text: String(value) }),
         el('div', { className: 'stat-label', text: label }),
+      ]));
+    });
+
+    // Subjects first: this is the part that answers "what should I do next?".
+    const topicsBody = $('#progress-topics tbody');
+    topicsBody.replaceChildren();
+    const topics = progress.topicProgress || [];
+    if (!topics.length) {
+      topicsBody.appendChild(el('tr', {}, [
+        el('td', { className: 'empty', text: 'No topics yet.', attrs: { colspan: 6 } }),
+      ]));
+    }
+    topics.forEach((topic) => {
+      topicsBody.appendChild(el('tr', {}, [
+        el('td', { text: topic.topic }),
+        el('td', { text: String(topic.labCount) }),
+        el('td', { text: String(topic.attempts) }),
+        el('td', { text: `${topic.bestScore} / ${topic.maxScore}` }),
+        el('td', { text: `${topic.percentage}%` }),
+        el('td', { text: topic.band }),
       ]));
     });
 
@@ -826,7 +915,8 @@
   function bindNav() {
     $$('[data-view]').forEach((node) => node.addEventListener('click', () => {
       const view = node.dataset.view;
-      if (view === 'labs') openLabs();
+      if (view === 'home') openHome();
+      else if (view === 'labs') openLabs();
       else if (view === 'progress') openProgress();
       else if (view === 'admin') openAdmin();
     }));

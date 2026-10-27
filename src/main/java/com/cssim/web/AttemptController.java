@@ -16,6 +16,7 @@ import com.cssim.service.AttemptService;
 import com.cssim.web.dto.AttemptDto;
 import com.cssim.web.dto.AttemptResultDto;
 import com.cssim.web.dto.FeedbackDto;
+import com.cssim.web.dto.ScenarioDto;
 import com.cssim.web.dto.StartAttemptRequest;
 import com.cssim.web.dto.SubmitResponseRequest;
 
@@ -43,6 +44,20 @@ public class AttemptController {
     public AttemptDto get(@PathVariable String id, @AuthenticationPrincipal AppUserPrincipal principal) {
         return AttemptDto.from(
                 attemptService.requireOwnedAttempt(id, principal.getUserId(), principal.getRole()));
+    }
+
+    /**
+     * The next scenario to show, chosen from how this learner is doing so far.
+     *
+     * <p>Returns 204 when every scenario has been answered, which is the client's signal to
+     * finish the attempt.
+     */
+    @GetMapping("/{id}/next")
+    public ResponseEntity<ScenarioDto> nextScenario(@PathVariable String id,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
+        return attemptService.nextScenario(id, principal.getUserId())
+                .map(scenario -> ResponseEntity.ok(ScenarioDto.from(scenario)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     /** FR-6 to FR-8: submit an answer and get immediate feedback. */

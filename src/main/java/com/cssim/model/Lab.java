@@ -19,6 +19,15 @@ public class Lab {
 
     private String category;
 
+    /**
+     * Short canonical subject this lab teaches, used to group progress.
+     *
+     * <p>Distinct from {@link #category}, which is the shelf a lab sits on in the catalogue
+     * ("Identity and Access" holds two labs). The topic is what a learner would say they are
+     * good or bad at: phishing, passwords, URLs, social engineering.
+     */
+    private String topic;
+
     /** Controls the order labs appear in on the lab list screen. */
     private int displayOrder;
 
@@ -28,11 +37,25 @@ public class Lab {
     }
 
     public Lab(String title, String description, Difficulty difficulty, String category, int displayOrder) {
+        this(title, description, difficulty, category, null, displayOrder);
+    }
+
+    public Lab(String title, String description, Difficulty difficulty, String category, String topic,
+            int displayOrder) {
         this.title = title;
         this.description = description;
         this.difficulty = difficulty;
         this.category = category;
+        this.topic = topic;
         this.displayOrder = displayOrder;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public void setTopic(String topic) {
+        this.topic = topic;
     }
 
     public String getId() {

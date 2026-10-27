@@ -31,11 +31,15 @@ class ProgressServiceTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private LabService labService;
+
     private ProgressService progressService;
 
     @BeforeEach
     void setUp() {
-        progressService = new ProgressService(attemptRepository, userService, new ScoringService());
+        progressService = new ProgressService(attemptRepository, userService, new ScoringService(),
+                labService);
 
         User user = new User("student", "student@cssim.local", "hash", Role.USER);
         user.setId(USER_ID);

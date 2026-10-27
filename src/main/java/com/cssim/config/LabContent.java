@@ -41,10 +41,10 @@ final class LabContent {
                 "Phishing Email Identification",
                 "Inspect simulated emails and decide whether each one is a phishing attempt or genuine "
                         + "correspondence. Not every message is an attack, so read carefully.",
-                Difficulty.BEGINNER, "Email Security", 1);
+                Difficulty.BEGINNER, "Email Security", "Phishing", 1);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.PHISHING_EMAIL,
+                scenario(1, Difficulty.BEGINNER, ScenarioType.PHISHING_EMAIL,
                         "Account suspension warning",
                         "This message arrived in a staff inbox this morning. Decide whether it is phishing "
                                 + "or legitimate.",
@@ -62,7 +62,7 @@ final class LabContent {
                         right("phishing", "Phishing"),
                         wrong("legitimate", "Legitimate")),
 
-                scenario(2, ScenarioType.PHISHING_EMAIL,
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.PHISHING_EMAIL,
                         "Message from the help desk",
                         "A colleague forwards you this message and asks whether it is safe.",
                         List.of(
@@ -80,7 +80,7 @@ final class LabContent {
                         wrong("phishing", "Phishing"),
                         right("legitimate", "Legitimate")),
 
-                scenario(3, ScenarioType.PHISHING_EMAIL,
+                scenario(3, Difficulty.ADVANCED, ScenarioType.PHISHING_EMAIL,
                         "A quiet request from the CEO",
                         "You work in finance. This lands just before the end of the day.",
                         List.of(
@@ -100,7 +100,7 @@ final class LabContent {
                         right("phishing", "Phishing"),
                         wrong("legitimate", "Legitimate")),
 
-                scenario(4, ScenarioType.PHISHING_EMAIL,
+                scenario(4, Difficulty.INTERMEDIATE, ScenarioType.PHISHING_EMAIL,
                         "Sign-in notification",
                         "You signed in to your account from a new laptop about a minute ago, then this arrived.",
                         List.of(
@@ -118,7 +118,7 @@ final class LabContent {
                         wrong("phishing", "Phishing"),
                         right("legitimate", "Legitimate")),
 
-                scenario(5, ScenarioType.PHISHING_EMAIL,
+                scenario(5, Difficulty.BEGINNER, ScenarioType.PHISHING_EMAIL,
                         "Undeliverable parcel",
                         "You are expecting a delivery this week. Decide how to treat this message.",
                         List.of(
@@ -143,10 +143,10 @@ final class LabContent {
         Lab lab = new Lab(
                 "Suspicious URL Identification",
                 "Read a web address the way a browser does, and work out where a link would actually take you.",
-                Difficulty.BEGINNER, "Web Security", 2);
+                Difficulty.BEGINNER, "Web Security", "URLs", 2);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.URL_INSPECTION,
+                scenario(1, Difficulty.BEGINNER, ScenarioType.URL_INSPECTION,
                         "Which site does this address belong to?",
                         "A link in an email points to the address below. Which domain does the browser actually "
                                 + "connect to?",
@@ -161,7 +161,7 @@ final class LabContent {
                         wrong("login", "login"),
                         wrong("cannot", "There is no way to tell")),
 
-                scenario(2, ScenarioType.URL_INSPECTION,
+                scenario(2, Difficulty.ADVANCED, ScenarioType.URL_INSPECTION,
                         "The @ sign in a URL",
                         "You hover a 'Sign in' button and the status bar shows this address. Where does it lead?",
                         List.of(ev("URL", "https://paypal.com@credential-drop.example/login")),
@@ -175,7 +175,7 @@ final class LabContent {
                         wrong("both", "Both, it is a redirect"),
                         wrong("safe", "It is safe because it uses HTTPS")),
 
-                scenario(3, ScenarioType.URL_INSPECTION,
+                scenario(3, Difficulty.INTERMEDIATE, ScenarioType.URL_INSPECTION,
                         "A padlock is not a promise",
                         "A site shows a valid HTTPS padlock in the address bar. What does that padlock guarantee?",
                         List.of(
@@ -191,7 +191,7 @@ final class LabContent {
                         wrong("scan", "That the site has been checked for malware"),
                         wrong("all", "All of the above")),
 
-                scenario(4, ScenarioType.URL_INSPECTION,
+                scenario(4, Difficulty.INTERMEDIATE, ScenarioType.URL_INSPECTION,
                         "A shortened link",
                         "An email that appears to come from HR asks you to review the new leave policy at this link.",
                         List.of(
@@ -207,7 +207,7 @@ final class LabContent {
                         wrong("https", "It is unsafe only because it lacks HTTPS"),
                         wrong("nothing", "Nothing, shortened links are always fine")),
 
-                scenario(5, ScenarioType.URL_INSPECTION,
+                scenario(5, Difficulty.BEGINNER, ScenarioType.URL_INSPECTION,
                         "Reading a legitimate address",
                         "Which of these addresses genuinely belongs to Google?",
                         List.of(
@@ -232,10 +232,10 @@ final class LabContent {
         Lab lab = new Lab(
                 "Password Security",
                 "Choose, store, and protect credentials, and understand how systems should hold them.",
-                Difficulty.BEGINNER, "Identity and Access", 3);
+                Difficulty.BEGINNER, "Identity and Access", "Passwords", 3);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.POLICY_DECISION,
+                scenario(1, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "Which password is strongest?",
                         "All four satisfy a policy requiring at least twelve characters. Which resists guessing best?",
                         List.of(
@@ -253,7 +253,7 @@ final class LabContent {
                         wrong("c", "Tr0ub4dor&3"),
                         wrong("d", "NorthvaleUniv2024")),
 
-                scenario(2, ScenarioType.POLICY_DECISION,
+                scenario(2, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "One password, many sites",
                         "A user has one strong password and uses it everywhere. A small hobby forum they joined "
                                 + "years ago is breached. What is the danger?",
@@ -272,7 +272,7 @@ final class LabContent {
                         wrong("forum", "Only the forum account is at risk"),
                         wrong("email", "Only their email address is exposed")),
 
-                scenario(3, ScenarioType.POLICY_DECISION,
+                scenario(3, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
                         "Where should passwords live?",
                         "A team needs unique passwords for around sixty services. What should they use?",
                         List.of(
@@ -289,7 +289,7 @@ final class LabContent {
                         wrong("spreadsheet", "A shared spreadsheet on the team drive"),
                         wrong("browser", "Plain text notes synced between phones")),
 
-                scenario(4, ScenarioType.POLICY_DECISION,
+                scenario(4, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
                         "Forced password expiry",
                         "A policy forces every user to change their password every 30 days. Users are complaining. "
                                 + "What does current guidance say?",
@@ -308,7 +308,7 @@ final class LabContent {
                         wrong("complexity", "Keep the cycle but add more complexity rules"),
                         wrong("history", "Keep the cycle and forbid reusing the last three passwords")),
 
-                scenario(5, ScenarioType.POLICY_DECISION,
+                scenario(5, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
                         "How should a system store passwords?",
                         "You are reviewing a web application before launch. How should it keep user passwords?",
                         List.of(
@@ -333,10 +333,10 @@ final class LabContent {
         Lab lab = new Lab(
                 "Multi-Factor Authentication Decisions",
                 "Compare authentication factors and respond correctly when a second factor is used against you.",
-                Difficulty.INTERMEDIATE, "Identity and Access", 4);
+                Difficulty.INTERMEDIATE, "Identity and Access", "MFA", 4);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.POLICY_DECISION,
+                scenario(1, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "A push at 3am",
                         "Your phone wakes you with an approval prompt. You are not signing in to anything.",
                         List.of(
@@ -355,7 +355,7 @@ final class LabContent {
                         right("deny", "Deny it, change your password, and report it now"),
                         wrong("airplane", "Put the phone in airplane mode until morning")),
 
-                scenario(2, ScenarioType.POLICY_DECISION,
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
                         "Which second factor is strongest?",
                         "You are choosing a second factor for staff who are frequently targeted by phishing.",
                         List.of(
@@ -374,7 +374,7 @@ final class LabContent {
                         right("c", "Hardware security key (FIDO2/WebAuthn)"),
                         wrong("d", "Security questions")),
 
-                scenario(3, ScenarioType.POLICY_DECISION,
+                scenario(3, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "The caller wants your code",
                         "Your phone rings while you are at your desk.",
                         List.of(
@@ -394,7 +394,7 @@ final class LabContent {
                         wrong("partial", "Give only the first three digits as a compromise"),
                         wrong("callerid", "Check the caller ID matches, then share it")),
 
-                scenario(4, ScenarioType.POLICY_DECISION,
+                scenario(4, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
                         "SIM swapping",
                         "An executive uses SMS codes as their second factor. Why is the security team worried?",
                         List.of(
@@ -412,7 +412,7 @@ final class LabContent {
                         wrong("slow", "SMS messages sometimes arrive late"),
                         wrong("cost", "International SMS charges add up")),
 
-                scenario(5, ScenarioType.POLICY_DECISION,
+                scenario(5, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
                         "Backup codes",
                         "Enabling MFA gives you ten single-use recovery codes. What should you do with them?",
                         List.of(
@@ -437,10 +437,10 @@ final class LabContent {
         Lab lab = new Lab(
                 "Social Engineering Awareness",
                 "Recognise pressure, pretexting, and physical access tricks, and practise verifying before acting.",
-                Difficulty.INTERMEDIATE, "Human Factors", 5);
+                Difficulty.INTERMEDIATE, "Human Factors", "Social engineering", 5);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.POLICY_DECISION,
+                scenario(1, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "At the badge door",
                         "You badge into a secure floor. Someone follows close behind, carrying two coffees and a "
                                 + "laptop bag, and says 'thanks, my badge is in my bag'.",
@@ -459,7 +459,7 @@ final class LabContent {
                         wrong("ask", "Ask to see the badge and let them in if they describe it"),
                         wrong("ignore", "Say nothing and walk on")),
 
-                scenario(2, ScenarioType.POLICY_DECISION,
+                scenario(2, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
                         "IT support calls you",
                         "A caller says they are from IT and need to fix an urgent problem on your machine.",
                         List.of(
@@ -478,7 +478,7 @@ final class LabContent {
                         wrong("verify", "Ask for their employee number and proceed if they give one"),
                         wrong("email", "Ask them to email the link from a company address first")),
 
-                scenario(3, ScenarioType.POLICY_DECISION,
+                scenario(3, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
                         "A USB drive in the car park",
                         "You find a USB drive in the staff car park labelled 'Redundancies Q3 - CONFIDENTIAL'.",
                         List.of(
@@ -496,7 +496,7 @@ final class LabContent {
                         right("handover", "Hand it to IT or security without connecting it"),
                         wrong("bin", "Throw it in the nearest bin")),
 
-                scenario(4, ScenarioType.POLICY_DECISION,
+                scenario(4, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
                         "The auditor on the phone",
                         "A confident caller asks for a list of staff names, titles, and direct email addresses.",
                         List.of(
@@ -515,7 +515,7 @@ final class LabContent {
                         wrong("partial", "Send names and titles but withhold email addresses"),
                         wrong("public", "Send it because staff names are public anyway")),
 
-                scenario(5, ScenarioType.POLICY_DECISION,
+                scenario(5, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
                         "Reading the pressure",
                         "Looking back at these scenarios, what do the successful approaches have in common?",
                         List.of(
@@ -540,10 +540,10 @@ final class LabContent {
         Lab lab = new Lab(
                 "Security Log Analysis",
                 "Read simulated log extracts and identify what the activity indicates before deciding how to respond.",
-                Difficulty.ADVANCED, "Detection and Response", 6);
+                Difficulty.ADVANCED, "Detection and Response", "Log analysis", 6);
 
         return new SeedLab(lab, List.of(
-                scenario(1, ScenarioType.LOG_ANALYSIS,
+                scenario(1, Difficulty.INTERMEDIATE, ScenarioType.LOG_ANALYSIS,
                         "Authentication log",
                         "Review this extract from a server's authentication log. What happened?",
                         List.of(
@@ -564,7 +564,7 @@ final class LabContent {
                         right("compromise", "A successful brute-force attack; the account is compromised"),
                         wrong("misconfig", "A misconfigured backup script retrying its credentials")),
 
-                scenario(2, ScenarioType.LOG_ANALYSIS,
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.LOG_ANALYSIS,
                         "Web server access log",
                         "These entries appear in a web server log within a few seconds. What is being attempted?",
                         List.of(
@@ -583,7 +583,7 @@ final class LabContent {
                         wrong("dos", "A denial-of-service attempt"),
                         wrong("crawler", "A search engine crawler with an unusual user agent")),
 
-                scenario(3, ScenarioType.LOG_ANALYSIS,
+                scenario(3, Difficulty.ADVANCED, ScenarioType.LOG_ANALYSIS,
                         "Two sign-ins, one account",
                         "Your identity provider reports these two successful sign-ins for the same user.",
                         List.of(
@@ -603,7 +603,7 @@ final class LabContent {
                         right("impossible", "Impossible travel indicating a compromised account"),
                         wrong("safe", "Normal activity, because MFA succeeded both times")),
 
-                scenario(4, ScenarioType.LOG_ANALYSIS,
+                scenario(4, Difficulty.ADVANCED, ScenarioType.LOG_ANALYSIS,
                         "Outbound firewall log",
                         "A workstation shows this outbound pattern overnight, long after the user went home.",
                         List.of(
@@ -623,7 +623,7 @@ final class LabContent {
                         right("beacon", "Malware beaconing to a command-and-control server"),
                         wrong("ntp", "Routine time synchronisation")),
 
-                scenario(5, ScenarioType.LOG_ANALYSIS,
+                scenario(5, Difficulty.INTERMEDIATE, ScenarioType.LOG_ANALYSIS,
                         "A wave of 404s",
                         "One address generates this traffic over about two minutes.",
                         List.of(
@@ -644,10 +644,11 @@ final class LabContent {
 
     // ------------------------------------------------------------------ helpers
 
-    private static Scenario scenario(int order, ScenarioType type, String title, String text,
-            List<EvidenceItem> evidence, String explanation, AnswerOption... options) {
+    private static Scenario scenario(int order, Difficulty difficulty, ScenarioType type, String title,
+            String text, List<EvidenceItem> evidence, String explanation, AnswerOption... options) {
         Scenario scenario = new Scenario();
         scenario.setOrderIndex(order);
+        scenario.setDifficulty(difficulty);
         scenario.setType(type);
         scenario.setTitle(title);
         scenario.setScenarioText(text);

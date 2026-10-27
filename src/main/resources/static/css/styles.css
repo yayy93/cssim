@@ -264,6 +264,56 @@ input:focus, select:focus, textarea:focus {
   .tour-slide.is-active .shot { transform: none; }
 }
 
+/* ------------------------------------------------------------------ home */
+
+/* Three big choices after signing in. Each whole tile is the button, which matters most on
+   a phone. The one most worth doing right now is solid; the others are white paper. */
+.home-actions {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 8px;
+}
+
+.home-action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 124px;
+  padding: 22px 24px;
+  border: 2px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--line-strong);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+}
+.home-action:hover { border-color: var(--ink-soft); }
+.home-action:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line-strong); }
+
+.home-action.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 65%, #000);
+}
+.home-action.is-primary:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 65%, #000); }
+
+.home-action-title { font-size: 1.3rem; font-weight: 700; }
+.home-action-detail { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
+.home-action.is-primary .home-action-detail { color: inherit; opacity: 0.9; }
+
+/* "← Home" above the lab list is a button, so it keeps the button shape and gets some room. */
+.btn.back-link { min-height: 40px; margin-bottom: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-action { transition: none; }
+  .home-action:active { transform: none; }
+}
+
 /* ------------------------------------------------------------------ lab list */
 
 .lab-grid {
@@ -558,6 +608,9 @@ input:focus, select:focus, textarea:focus {
 .review-answer { color: var(--ink-soft); }
 
 /* ------------------------------------------------------------------ progress */
+
+/* Small explanatory note under a heading. */
+.muted { margin: -6px 0 16px; color: var(--ink-soft); font-size: 0.98rem; }
 
 .stat-row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 20px; }
 

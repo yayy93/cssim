@@ -9,12 +9,13 @@ public record LabDto(
         String description,
         Difficulty difficulty,
         String category,
+        String topic,
         int displayOrder,
         long scenarioCount,
         int totalPoints) {
 
     public static LabDto from(Lab lab, long scenarioCount, int totalPoints) {
         return new LabDto(lab.getId(), lab.getTitle(), lab.getDescription(), lab.getDifficulty(),
-                lab.getCategory(), lab.getDisplayOrder(), scenarioCount, totalPoints);
+                lab.getCategory(), lab.getTopic(), lab.getDisplayOrder(), scenarioCount, totalPoints);
     }
 }
