@@ -60,11 +60,13 @@ and two demo accounts:
 | Account | Password | Role |
 | --- | --- | --- |
 | `student` | `Student123!` | USER |
-| `admin` | `Admin123!` | ADMIN |
+| `admin` | set by you (see below) | ADMIN |
 
-These are development conveniences. Change them before using this anywhere real, either in
-`application.properties` or with the `CSSIM_ADMIN_PASSWORD` / `CSSIM_STUDENT_PASSWORD`
-environment variables. Set `cssim.seed.enabled=false` to skip seeding entirely. Seeding
+The admin password has no built-in default, so a hosted copy never ships with a guessable
+admin login. Set `CSSIM_ADMIN_PASSWORD` before the first run, or leave it unset and the first
+run makes a random one and prints it once in the startup log (look for `one-time password`).
+The student password is a demo convenience; change it with `CSSIM_STUDENT_PASSWORD` before
+using this anywhere real. Set `cssim.seed.enabled=false` to skip seeding entirely. Seeding
 never overwrites existing data, so labs edited by an administrator survive a restart.
 
 ### Configuration
