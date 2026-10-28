@@ -92,17 +92,19 @@ a separate `cssim-test` database and does not seed.
 ## Look and feel
 
 The landing page (`/` for visitors) and the signed-in app share one handmade, printed look:
-warm paper, ink outlines and hard offset shadows on cards and buttons (they press in when
-clicked), a little paper grain, yellow tape and a marker underline here and there. Behind
+a clean off-white page, white cards and buttons with ink outlines and hard offset shadows
+(they press in when clicked), yellow tape and a marker underline here and there. Behind
 everything sit three big see-through glass shapes in the printing primaries: a red circle, a
-yellow square and a blue triangle. Text is Inter, starting at 17px, and wording stays plain.
+yellow square and a blue triangle, each a grainy gradient speckled in a deeper shade of its
+own colour. Once signed in, the shapes and button shadows step back so the lessons come
+first. Text is Inter, starting at 17px, and wording stays plain.
 
 - **One theme for every page.** Colours, type, buttons, the header, the backdrop and the theme
   toggle live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
   `css/styles.css`. Retuning the palette means editing the tokens at the top of `theme.css`.
 - **Light and dark mode.** Pages follow the operating system until someone presses the
-  toggle in the header; that choice is remembered in the browser. Dark mode is ink-dark paper
-  with the same shapes glowing softly.
+  toggle in the header; that choice is remembered in the browser. Dark mode is a clean
+  neutral dark with the same shapes, dimmer.
 - **Each lesson has a printing colour** for its number stamp, and nothing else, so the lab
   list stays calm.
 - **Right and wrong never rely on colour alone.** Feedback is green or orange-red and always

@@ -618,7 +618,7 @@
   }
 
   function homeAction({ title, detail, primary = false, onPick }) {
-    const card = el('button', { className: `home-action${primary ? ' is-primary' : ''}` }, [
+    const card = el('button', { className: `home-action${primary ? ' is-primary taped' : ''}` }, [
       el('span', { className: 'home-action-title', text: title }),
       el('span', { className: 'home-action-detail', text: detail }),
     ]);

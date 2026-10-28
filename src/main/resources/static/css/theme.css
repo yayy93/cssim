@@ -3,14 +3,15 @@
    (js/theme.js sets data-theme). Page layouts live in landing.css and styles.css. */
 
 :root {
-  /* Paper and ink: warm paper, near-black ink, and the three printing primaries. */
-  --page: #f2ecdf;
-  --page-alt: #e9e1d0;
-  --paper: #fffdf7;
-  --ink: #1d1b18;
-  --ink-soft: #5d574d;
-  --line: #d9d0bd;
-  --edge: #1d1b18;
+  /* Paper and ink: a clean off-white page, white cards, near-black ink, and the three
+     printing primaries. */
+  --page: #f7f7f5;
+  --page-alt: #efefec;
+  --paper: #ffffff;
+  --ink: #1c1c1e;
+  --ink-soft: #5c5c63;
+  --line: #e2e2de;
+  --edge: #1c1c1e;
   --hard: 5px 5px 0 var(--edge);
   --hard-sm: 3px 3px 0 var(--edge);
   --red: #e23d28;
@@ -34,7 +35,8 @@
   --glass-blue: rgba(31, 95, 196, 0.36);
   --glass-blue-2: rgba(31, 95, 196, 0.12);
   --glass-edge: rgba(255, 255, 255, 0.7);
-  --grain: 0.3;
+  /* The button shadow: printing red on the landing page, softer inside the app. */
+  --press: var(--red);
   /* One printing colour per lesson, for its number stamp. */
   --lesson-1: #1f5fc4; --lesson-1-ink: #ffffff;
   --lesson-2: #f6c21c; --lesson-2-ink: #1d1b18;
@@ -43,11 +45,11 @@
   --lesson-5: #ee7d22; --lesson-5-ink: #1d1b18;
   --lesson-6: #138a8a; --lesson-6-ink: #ffffff;
   --gold: #d99a14;
-  --scene-sky: #f4efe4;
-  --scene-wall: #e8e0cf;
-  --scene-floor: #d9cfba;
-  --scene-ceiling: #efe8da;
-  --scene-edge: #7a705f;
+  --scene-sky: #fafaf8;
+  --scene-wall: #e9e9e5;
+  --scene-floor: #dadad5;
+  --scene-ceiling: #f1f1ee;
+  --scene-edge: #7d7d78;
   --scene-core: #ffd3c0;
   --shadow: 0 1px 2px rgba(29, 27, 24, 0.06), 0 10px 24px -10px rgba(29, 27, 24, 0.2);
 
@@ -59,16 +61,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #191814;
-    --page-alt: #211f1a;
-    --paper: #25231e;
-    --ink: #f1ebde;
-    --ink-soft: #b8b0a1;
-    --line: #3a372f;
-    --edge: #8f887a;
+    --page: #161618;
+    --page-alt: #1e1e21;
+    --paper: #222226;
+    --ink: #ededee;
+    --ink-soft: #a8a8ae;
+    --line: #34343a;
+    --edge: #6e6e76;
     --hard: 5px 5px 0 #0a0908;
     --hard-sm: 3px 3px 0 #0a0908;
-    --red: #ff6a52;
+    --red: #c4513d;
     --yellow: #f6c21c;
     --blue: #6f9cff;
     --accent: #7aa7ff;
@@ -88,19 +90,19 @@
     --glass-blue: rgba(80, 135, 235, 0.38);
     --glass-blue-2: rgba(80, 135, 235, 0.1);
     --glass-edge: rgba(255, 255, 255, 0.14);
-    --grain: 0.18;
-    --lesson-1: #6f9cff; --lesson-1-ink: #12110e;
-    --lesson-2: #f6c21c; --lesson-2-ink: #12110e;
-    --lesson-3: #ff7a63; --lesson-3-ink: #12110e;
-    --lesson-4: #a993f0; --lesson-4-ink: #12110e;
-    --lesson-5: #ffa45c; --lesson-5-ink: #12110e;
-    --lesson-6: #3cc4c4; --lesson-6-ink: #12110e;
+    --press: var(--red);
+    --lesson-1: #7d9be0; --lesson-1-ink: #161618;
+    --lesson-2: #d9b347; --lesson-2-ink: #161618;
+    --lesson-3: #e07b69; --lesson-3-ink: #161618;
+    --lesson-4: #9d8ad6; --lesson-4-ink: #161618;
+    --lesson-5: #e09a5f; --lesson-5-ink: #161618;
+    --lesson-6: #4fb0ad; --lesson-6-ink: #161618;
     --gold: #f3c46b;
-    --scene-sky: #191814;
-    --scene-wall: #2c2a24;
-    --scene-floor: #1f1d18;
-    --scene-ceiling: #22201b;
-    --scene-edge: #6d665a;
+    --scene-sky: #161618;
+    --scene-wall: #2a2a2e;
+    --scene-floor: #1d1d20;
+    --scene-ceiling: #202023;
+    --scene-edge: #66666e;
     --scene-core: #ffdacd;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -10px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
@@ -108,16 +110,16 @@
 }
 
 :root[data-theme="dark"] {
-  --page: #191814;
-  --page-alt: #211f1a;
-  --paper: #25231e;
-  --ink: #f1ebde;
-  --ink-soft: #b8b0a1;
-  --line: #3a372f;
-  --edge: #8f887a;
+  --page: #161618;
+  --page-alt: #1e1e21;
+  --paper: #222226;
+  --ink: #ededee;
+  --ink-soft: #a8a8ae;
+  --line: #34343a;
+  --edge: #6e6e76;
   --hard: 5px 5px 0 #0a0908;
   --hard-sm: 3px 3px 0 #0a0908;
-  --red: #ff6a52;
+  --red: #c4513d;
   --yellow: #f6c21c;
   --blue: #6f9cff;
   --accent: #7aa7ff;
@@ -137,19 +139,19 @@
   --glass-blue: rgba(80, 135, 235, 0.38);
   --glass-blue-2: rgba(80, 135, 235, 0.1);
   --glass-edge: rgba(255, 255, 255, 0.14);
-  --grain: 0.18;
-  --lesson-1: #6f9cff; --lesson-1-ink: #12110e;
-  --lesson-2: #f6c21c; --lesson-2-ink: #12110e;
-  --lesson-3: #ff7a63; --lesson-3-ink: #12110e;
-  --lesson-4: #a993f0; --lesson-4-ink: #12110e;
-  --lesson-5: #ffa45c; --lesson-5-ink: #12110e;
-  --lesson-6: #3cc4c4; --lesson-6-ink: #12110e;
+  --press: var(--red);
+  --lesson-1: #7d9be0; --lesson-1-ink: #161618;
+  --lesson-2: #d9b347; --lesson-2-ink: #161618;
+  --lesson-3: #e07b69; --lesson-3-ink: #161618;
+  --lesson-4: #9d8ad6; --lesson-4-ink: #161618;
+  --lesson-5: #e09a5f; --lesson-5-ink: #161618;
+  --lesson-6: #4fb0ad; --lesson-6-ink: #161618;
   --gold: #f3c46b;
-  --scene-sky: #191814;
-  --scene-wall: #2c2a24;
-  --scene-floor: #1f1d18;
-  --scene-ceiling: #22201b;
-  --scene-edge: #6d665a;
+  --scene-sky: #161618;
+  --scene-wall: #2a2a2e;
+  --scene-floor: #1d1d20;
+  --scene-ceiling: #202023;
+  --scene-edge: #66666e;
   --scene-core: #ffdacd;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -10px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -184,57 +186,76 @@ a { color: var(--accent); }
 /* ------------------------------------------------------------ backdrop */
 
 /* Three big see-through shapes in the printing primaries (markup: .backdrop at the top of
-   <body>), with paper grain over the page. Both sit behind the content and never repaint. */
+   <body>). Each is a grainy gradient: speckles in a darker shade of its own colour, thick on
+   one side and fading to clean glass on the other. Drawn once; they never repaint. */
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
-.shape { position: absolute; display: block; }
+.shape { position: absolute; display: block; overflow: hidden; }
+/* The grain: a deeper shade of the shape's own colour, showing only through a noise mask and
+   a gradient, so it speckles thickly on one side and fades out across the shape. */
+.shape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain-color);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(var(--grain-angle), transparent 12%, #000 92%);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(var(--grain-angle), transparent 12%, #000 92%);
+  -webkit-mask-size: 180px 180px, 100% 100%;
+  mask-size: 180px 180px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .shape-circle {
+  --grain-angle: 200deg;
+  --grain-color: #b02c1a;
   width: clamp(240px, 34vw, 480px);
   aspect-ratio: 1;
   right: -7vw;
   top: -12vw;
   border-radius: 50%;
   border: 1px solid var(--glass-edge);
-  background: linear-gradient(150deg, var(--glass-red), var(--glass-red-2));
+  background: linear-gradient(200deg, var(--glass-red-2), var(--glass-red));
   box-shadow: inset 0 2px 0 var(--glass-edge);
 }
 .shape-square {
+  --grain-angle: 150deg;
+  --grain-color: #c8900a;
   width: clamp(150px, 19vw, 280px);
   aspect-ratio: 1;
   right: 5vw;
   top: 58vh;
   border-radius: 26px;
   border: 1px solid var(--glass-edge);
-  background: linear-gradient(150deg, var(--glass-yellow), var(--glass-yellow-2));
+  background: linear-gradient(150deg, var(--glass-yellow-2), var(--glass-yellow));
   box-shadow: inset 0 2px 0 var(--glass-edge);
   transform: rotate(14deg);
 }
 .shape-triangle {
+  --grain-angle: 20deg;
+  --grain-color: #173f8a;
   width: clamp(240px, 30vw, 440px);
   aspect-ratio: 1 / 0.87;
   left: -6vw;
   bottom: -9vh;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: linear-gradient(160deg, var(--glass-blue), var(--glass-blue-2));
+  background: linear-gradient(20deg, var(--glass-blue), var(--glass-blue-2));
   transform: rotate(-12deg);
 }
 
-/* Paper grain: a small noise tile, so the page looks printed rather than flat. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: var(--grain);
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Signed in, the colour steps back so the lessons come first: fainter shapes, a softer press. */
+.app .backdrop { opacity: 0.55; }
+.app { --press: color-mix(in srgb, var(--red) 45%, var(--page)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app .backdrop { opacity: 0.4; }
 }
+:root[data-theme="dark"] .app .backdrop { opacity: 0.4; }
 
 /* ------------------------------------------------------------ paper + ink */
 
@@ -322,9 +343,9 @@ body .home-action:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--red); }
-.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
-.btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--red); }
+.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--press); }
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--press); }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--press); }
 
 .btn-ghost { background: var(--paper); color: var(--ink); border-color: var(--edge); }
 .btn-ghost:hover { box-shadow: var(--hard-sm); transform: translate(-1px, -1px); }
