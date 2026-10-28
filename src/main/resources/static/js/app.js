@@ -157,6 +157,8 @@
   // ---------------------------------------------------------------- views
 
   function showView(name) {
+    // Music belongs to the escape game; anywhere else is quiet.
+    if (name !== 'escape' && window.Sound) window.Sound.music(null);
     $$('.view').forEach((view) => { view.hidden = view.id !== `view-${name}`; });
     $$('.nav-link').forEach((link) => link.classList.toggle('is-active', link.dataset.view === name));
 
@@ -379,7 +381,6 @@
     state.answered = false;
     $('#lab-intro').hidden = true;
     $('#scenario-card').hidden = false;
-    $('#scenario-count').textContent = `Question ${state.index + 1} of ${state.scenarios.length}`;
 
     $('#lab-title').textContent = state.attempt.labTitle;
     $('#lab-position').textContent = `Question ${state.index + 1} of ${state.scenarios.length}`;
@@ -479,6 +480,7 @@
     });
 
     state.streak = feedback.correct ? (state.streak || 0) + 1 : 0;
+    if (window.Sound) window.Sound.play(feedback.correct ? 'correct' : 'wrong');
     const scenario = state.scenarios[state.index];
     const textOf = (id) => (scenario.options.find((o) => o.id === id) || {}).text;
     window.Feedback.render($('#feedback-body'), {
@@ -504,6 +506,7 @@
       const result = await api(`/api/attempts/${state.attempt.id}/complete`, { method: 'POST' });
       renderResult(result);
       showView('result');
+      if (window.Sound && result.percentage >= 80) window.Sound.play('win');
     } catch (error) {
       handleError(error);
     }
@@ -615,7 +618,7 @@
   }
 
   function homeAction({ title, detail, primary = false, onPick }) {
-    const card = el('button', { className: `home-action${primary ? ' is-primary' : ''}` }, [
+    const card = el('button', { className: `home-action${primary ? ' is-primary taped' : ''}` }, [
       el('span', { className: 'home-action-title', text: title }),
       el('span', { className: 'home-action-detail', text: detail }),
     ]);

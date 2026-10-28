@@ -1,5 +1,6 @@
 package com.cssim.config;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -116,10 +117,27 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedUsers() {
-        createIfAbsent(properties.getAdminUsername(), properties.getAdminEmail(),
-                properties.getAdminPassword(), Role.ADMIN);
+        String adminPassword = properties.getAdminPassword();
+        if ((adminPassword == null || adminPassword.isBlank())
+                && !userRepository.existsByUsername(properties.getAdminUsername())) {
+            // A guessable default admin password is a gift to anyone who finds a hosted copy.
+            adminPassword = randomPassword();
+            log.warn("No CSSIM_ADMIN_PASSWORD set. Admin '{}' was created with this one-time password: {} "
+                    + "(set CSSIM_ADMIN_PASSWORD to choose your own)", properties.getAdminUsername(), adminPassword);
+        }
+        createIfAbsent(properties.getAdminUsername(), properties.getAdminEmail(), adminPassword, Role.ADMIN);
         createIfAbsent(properties.getStudentUsername(), properties.getStudentEmail(),
                 properties.getStudentPassword(), Role.USER);
+    }
+
+    private static String randomPassword() {
+        String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder password = new StringBuilder();
+        for (int i = 0; i < 20; i++) {
+            password.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        }
+        return password.toString();
     }
 
     private void createIfAbsent(String username, String email, String rawPassword, Role role) {

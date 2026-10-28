@@ -252,7 +252,13 @@ Go to:
 | Who | Username | Password |
 | --- | --- | --- |
 | 🎓 Student | `student` | `Student123!` |
-| 🛠️ Admin (can add and edit labs) | `admin` | `Admin123!` |
+| 🛠️ Admin (can add and edit labs) | `admin` | see below |
+
+**Admin password:** there isn't a built-in one anymore (so nobody can guess it if the site goes
+online). The first time the app starts, it prints one in the terminal. Look for the line with
+`one-time password` and copy the password after the colon. Want to pick your own? Set
+`CSSIM_ADMIN_PASSWORD` before the first start. If your database already had an admin account
+from before, its old password still works.
 
 You can also click **Create account** and make your own account.
 

@@ -12,7 +12,8 @@ public class SeedProperties {
 
     private String adminEmail = "admin@cssim.local";
 
-    private String adminPassword = "Admin123!";
+    /** No built-in default: set CSSIM_ADMIN_PASSWORD, or a random one is made on first run. */
+    private String adminPassword = "";
 
     private String studentUsername = "student";
 

@@ -1,0 +1,14 @@
+# Render blueprint: one free web service built from the Dockerfile. See HOSTING.md.
+services:
+  - type: web
+    name: cssim
+    runtime: docker
+    plan: free
+    healthCheckPath: /landing.html
+    envVars:
+      # The MongoDB Atlas connection string, ending in /cssim (secret, set in the Render dashboard).
+      - key: MONGODB_URI
+        sync: false
+      # The admin account's password (secret, set in the Render dashboard).
+      - key: CSSIM_ADMIN_PASSWORD
+        sync: false
