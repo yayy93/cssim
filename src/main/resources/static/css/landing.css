@@ -1,6 +1,6 @@
 /* Landing page layout. Colours, type, buttons and the header come from theme.css. */
 
-h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 4.2rem); font-weight: 600; line-height: 1.04; }
+h1 { font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.6rem); font-weight: 600; }
 h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); }
 h3 { font-size: 1.2rem; }
 
@@ -15,7 +15,7 @@ h3 { font-size: 1.2rem; }
   align-items: center;
 }
 
-.hero-copy h1 { max-width: 13ch; }
+.hero-copy h1 { max-width: 15ch; }
 
 .lead {
   margin-top: 20px;
@@ -131,11 +131,6 @@ h3 { font-size: 1.2rem; }
   border-top: 1px solid var(--line);
 }
 .lessons li {
-  position: relative;
-  transition: background-color 0.15s ease;
-  margin-inline: -16px;
-  padding-inline: 16px;
-  border-radius: 12px;
   display: grid;
   grid-template-columns: 3rem 1fr auto;
   gap: 8px 24px;
@@ -143,7 +138,7 @@ h3 { font-size: 1.2rem; }
   padding-block: 22px;
   border-bottom: 1px solid var(--line);
 }
-.lesson-num { font-family: var(--mono); font-size: 0.9rem; color: var(--ink-soft); transition: color 0.15s ease; }
+.lesson-num { font-size: 1.3rem; font-weight: 600; color: var(--accent); }
 .lessons h3 { font-size: 1.2rem; }
 .lessons p { margin-top: 4px; color: var(--ink-soft); font-size: 1.05rem; }
 .lesson-level { font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; }
@@ -258,61 +253,3 @@ h3 { font-size: 1.2rem; }
   .paper { padding: 20px; }
 }
 
-
-/* ------------------------------------------------------------ design details */
-
-/* The lesson list lights up row by row. */
-.lessons li:hover { background: var(--glass); }
-.lessons li:hover .lesson-num { color: var(--accent); }
-.lesson-level {
-  padding: 3px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* The sample email and question sit in app windows, like the real thing. */
-.sample .paper,
-.question {
-  position: relative;
-  padding-top: 52px;
-  overflow: hidden;
-}
-.sample .paper::before,
-.question::before {
-  content: attr(data-window);
-  position: absolute;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  height: 36px;
-  padding-left: 66px;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(circle at 20px 50%, #ff5f57 4.5px, transparent 5px),
-    radial-gradient(circle at 37px 50%, #febc2e 4.5px, transparent 5px),
-    radial-gradient(circle at 54px 50%, #28c840 4.5px, transparent 5px),
-    color-mix(in srgb, var(--page-alt) 70%, transparent);
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.sample .paper { box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-lift); }
-
-/* Closing: one glass panel with a brand-gradient edge. */
-.closing-row {
-  padding: clamp(28px, 5vw, 48px);
-  border: 1px solid transparent;
-  border-radius: 20px;
-  background:
-    linear-gradient(var(--glass), var(--glass)) padding-box,
-    var(--brand) border-box;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-.closing h2 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); }

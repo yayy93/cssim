@@ -2,7 +2,7 @@
    Colours, type, buttons, the header and the theme toggle come from theme.css, shared with
    the landing page. Single stylesheet, no build step. */
 
-/* Glass cards over a soft glow (theme.css); each lesson's colour lives in its icon.
+/* Lessons use flat, solid colour and thin borders: no gradients, nothing glossy.
    --lesson comes from the .lesson-N class (theme.css). */
 :root { --line-strong: color-mix(in srgb, var(--ink) 20%, var(--page)); }
 
@@ -14,7 +14,7 @@ main {
   padding: 40px 24px 96px;
 }
 
-h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem); }
+h1 { font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem); }
 h2 { font-size: 1.4rem; margin: 40px 0 16px; }
 h3 { font-size: 1.15rem; }
 p  { margin: 0; }
@@ -50,7 +50,7 @@ code {
   cursor: pointer;
 }
 .nav-link:hover { color: var(--ink); background: var(--page-alt); }
-.nav-link.is-active { color: var(--ink); background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); font-weight: 600; }
+.nav-link.is-active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
 .user-chip { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
 .user-name { font-weight: 500; }
@@ -264,96 +264,39 @@ input:focus, select:focus, textarea:focus {
 
 /* ------------------------------------------------------------------ home */
 
-/* Signed-in home: a strip of real numbers, then the big choices. Each whole tile is the button,
-   which matters most on a phone. The one most worth doing right now is highlighted. */
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0 0 28px;
-  overflow: hidden;
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius);
-  background: var(--glass-edge);
-}
-.home-stat {
-  display: grid;
-  gap: 2px;
-  padding: 18px 22px;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-.home-stat-value {
-  font-family: var(--display);
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.home-stat-label { color: var(--ink-soft); font-size: 0.9rem; }
-
+/* Three big choices after signing in. Each whole tile is the button, which matters most on
+   a phone. The one most worth doing right now is solid; the others are plain cards. */
 .home-actions {
   display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 8px;
 }
 
 .home-action {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 168px;
+  min-height: 124px;
   padding: 22px 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
 }
-.home-action:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-lift); }
+.home-action:hover { border-color: var(--ink-soft); }
 
-/* The highlighted choice gets a brand-gradient edge. */
-body .home-action.is-primary {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--paper), var(--paper)) padding-box,
-    var(--brand) border-box;
-}
-.home-action.is-primary .home-action-icon { background: var(--brand); color: #fff; border-color: transparent; }
+.home-action.is-primary { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.home-action.is-primary:hover { background: var(--accent-soft); }
+.home-action.is-primary .home-action-title { color: var(--accent); }
 
-.home-action-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--accent);
-}
-.home-action-title { font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
-.home-action-detail { color: var(--ink-soft); font-size: 0.97rem; line-height: 1.45; }
-.home-action-go {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  color: var(--ink-soft);
-  transition: transform 0.15s ease, color 0.15s ease;
-}
-.home-action:hover .home-action-go { transform: translateX(3px); color: var(--accent); }
-
-@media (max-width: 560px) {
-  .home-stats { grid-template-columns: 1fr 1fr 1fr; }
-  .home-stat { padding: 14px; }
-  .home-stat-value { font-size: 1.4rem; }
-  .home-stat-label { font-size: 0.8rem; }
-}
+.home-action-title { font-size: 1.1rem; font-weight: 600; }
+.home-action-detail { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
 
 /* "← Home" above the lab list is a button, so it keeps the button shape and gets some room. */
 .btn.back-link { min-height: 40px; margin-bottom: 12px; }
@@ -370,50 +313,40 @@ body .home-action.is-primary {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
-/* Each lesson: its icon in the lesson's colour, difficulty as a three-step meter, and the best
-   score so far once there is one. The whole card lifts on hover. */
+/* Each lesson is a plain card; its colour is only the thin line along the top, so lessons are
+   easy to tell apart without the page looking like a box of crayons. */
 .lab-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--lesson);
+  border-radius: 10px;
+  transition: border-color 0.15s ease;
 }
-.lab-card:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-lift); }
+.lab-card:hover { border-color: var(--ink-soft); border-top-color: var(--lesson); }
 
-.lab-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lab-card-top { display: flex; align-items: center; gap: 12px; }
 
-.topic-icon {
+.lesson-num {
   display: grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--lesson) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lesson) 30%, transparent);
-  color: var(--lesson);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Beginner fills one bar, intermediate two, advanced three. */
-.meter { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.meter-bars { display: inline-flex; gap: 3px; }
-.meter-bars i { width: 5px; height: 14px; border-radius: 2px; background: var(--line); }
-.meter[data-level="1"] .meter-bars i:nth-child(-n+1),
-.meter[data-level="2"] .meter-bars i:nth-child(-n+2),
-.meter[data-level="3"] .meter-bars i:nth-child(-n+3) { background: var(--lesson); }
-
-.lab-card-body p.lab-meta { flex: none; margin-bottom: -4px; color: var(--ink-soft); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; white-space: pre; }
-.lab-best { display: grid; gap: 6px; }
-.lab-best-row { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 0.88rem; }
-.lab-best-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-.lab-best-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
-.lab-best-track span { display: block; height: 100%; border-radius: inherit; background: var(--lesson); }
-
 .lab-card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; }
-.lab-card h3 { margin: 0; font-size: 1.22rem; }
+.lab-card h3 { margin: 0; font-size: 1.2rem; }
 .lab-card-body p { color: var(--ink-soft); font-size: 1rem; flex: 1; }
 .lab-card-body p.hint { flex: none; font-size: 0.92rem; }
 
@@ -480,10 +413,10 @@ body .home-action.is-primary {
 
 
 .progress-track {
-  height: 6px;
+  height: 4px;
   margin: 18px 0 28px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 2px;
+  background: var(--page-alt);
   overflow: hidden;
 }
 
@@ -491,7 +424,7 @@ body .home-action.is-primary {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: var(--brand);
+  background: var(--lesson);
   transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -541,37 +474,16 @@ body .home-action.is-primary {
   display: grid;
   gap: 10px;
   margin-bottom: 24px;
-  padding: 0 20px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--page-alt);
-  overflow: hidden;
-}
-/* Title bar: three window dots and what kind of window it is (data-window, set in app.js). */
-.evidence::before {
-  content: attr(data-window);
-  display: flex;
-  align-items: center;
-  margin: 0 -20px 6px;
-  padding: 0 20px 0 64px;
-  height: 34px;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(circle at 20px 50%, #ff5f57 4.5px, transparent 5px),
-    radial-gradient(circle at 36px 50%, #febc2e 4.5px, transparent 5px),
-    radial-gradient(circle at 52px 50%, #28c840 4.5px, transparent 5px),
-    var(--paper);
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 16px 20px;
+  border-left: 3px solid var(--lesson);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lesson) 12%, var(--paper));
 }
 .evidence-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; font-size: 1rem; }
-.evidence-label { color: var(--ink-soft); font-weight: 500; font-size: 0.92rem; }
+.evidence-label { color: var(--ink-soft); font-weight: 600; }
 .evidence-value { font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
 
-.options { display: grid; gap: 12px; margin: 0 0 26px; padding: 0; border: 0; counter-reset: option; }
+.options { display: grid; gap: 14px; margin: 0 0 26px; padding: 0; border: 0; }
 
 /* Answers are large tiles, easy to tap. */
 .option {
@@ -580,43 +492,21 @@ body .home-action.is-primary {
   gap: 14px;
   min-height: 60px;
   padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
   background: var(--paper);
   font-size: 1.05rem;
   cursor: pointer;
-  counter-increment: option;
-  transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
-/* The radio stays for keyboard and screen readers; the letter is what you see. */
-.option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.option::before {
-  content: counter(option, upper-alpha);
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.option { position: relative; }
-.option:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.option:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input[type="radio"] { accent-color: var(--ink); }
+.option:hover { border-color: var(--ink-soft); }
 
 /* Selected, before submitting. Once answered, the correct/wrong colours take over. */
 .options:not(.is-locked) .option:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--ink);
+  background: var(--page-alt);
 }
-.options:not(.is-locked) .option:has(input:checked)::before { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.option.is-correct::before { background: var(--good); border-color: var(--good); color: var(--paper); }
-.option.is-wrong::before { background: var(--flag); border-color: var(--flag); color: var(--paper); }
 
 .option.is-correct,
 .options.is-locked .option.is-correct:hover {
@@ -632,7 +522,7 @@ body .home-action.is-primary {
 .options.is-locked .option { cursor: default; }
 .options.is-locked .option:not(.is-correct):not(.is-wrong):hover { border-color: var(--line-strong); }
 
-.feedback { padding-top: 22px; border-top: 1px solid var(--line); }
+.feedback { padding-top: 22px; border-top: 2px dashed var(--line-strong); }
 
 /* Feedback after an answer (js/feedback.js): a short personal verdict, what you picked, one
    line to remember, and the full explanation behind "Why?". Used by lessons and the game. */
@@ -692,33 +582,23 @@ body .home-action.is-primary {
   box-shadow: none;
 }
 
-/* The score: a ring that fills to the percentage, in the brand gradient. */
+/* The score: a big number with its band underneath, no coloured slab. */
 .result-score {
-  position: relative;
   display: grid;
-  place-items: center;
-  width: 148px;
-  height: 148px;
-  text-align: center;
+  padding: 4px 28px 4px 0;
+  border-right: 1px solid var(--line);
 }
-.result-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-.result-ring circle { fill: none; stroke-width: 10; }
-.result-ring .ring-track { stroke: color-mix(in srgb, var(--ink) 8%, transparent); }
-.result-ring .ring-fill { stroke: url(#ring-grad); stroke-linecap: round; transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 0.61, 0.36, 1); }
-.result-score-text { position: relative; display: grid; }
 .result-percent {
-  font-family: var(--display);
-  font-size: 2.4rem;
+  font-size: 3.5rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.result-band { margin-top: 4px; color: var(--ink-soft); font-size: 0.82rem; font-weight: 500; }
+.result-band { margin-top: 6px; font-weight: 600; }
 
 .result-stats { display: flex; gap: 40px; margin: 0; }
 .result-stats dt { color: var(--ink-soft); font-size: 0.95rem; }
-.result-stats dd { margin: 4px 0 0; font-family: var(--display); font-size: 1.6rem; font-weight: 600; }
+.result-stats dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 600; }
 
 .review { display: grid; gap: 14px; margin: 0; padding-left: 1.4em; }
 .review > li::marker { color: var(--ink-soft); font-weight: 600; }
@@ -727,8 +607,8 @@ body .home-action.is-primary {
   padding: 16px 20px;
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--line-strong);
-  border-radius: 12px;
+  border-left: 6px solid var(--line-strong);
+  border-radius: 8px;
 }
 .review-item.ok { border-left-color: var(--good); }
 .review-item.bad { border-left-color: var(--flag); }

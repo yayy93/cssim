@@ -7,7 +7,7 @@
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/game-preview.css">
   <link rel="stylesheet" href="/css/styles.css">
@@ -18,7 +18,7 @@
 
 <header class="site-header">
   <div class="container header-row">
-    <a class="wordmark" href="/" aria-label="Cybersecurity Training Simulator, back to home page"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>Cybersecurity <span>Training Simulator</span></a>
+    <a class="wordmark" href="/" aria-label="Cybersecurity Training Simulator, back to home page">Cybersecurity <span>Training Simulator</span></a>
 
     <nav class="nav" id="nav" aria-label="Main" hidden>
       <button class="nav-link" data-view="home">Home</button>
@@ -200,16 +200,13 @@
   <!-- ---------------------------------------------------------------- lab list -->
   <!-- ---------------------------------------------------------------- home -->
   <section class="view" id="view-home" hidden>
-    <p class="eyebrow">Dashboard</p>
     <h1 id="home-greeting">Welcome back</h1>
     <p class="lede" id="home-lede">Pick up where you left off, start something new, or practise in the maze.</p>
-    <div class="home-stats" id="home-stats" aria-label="Your progress"></div>
     <div class="home-actions" id="home-actions"></div>
   </section>
 
   <section class="view" id="view-labs" hidden>
     <button class="btn btn-quiet btn-small back-link" data-view="home">&larr; Home</button>
-    <p class="eyebrow">6 labs  ·  30 real-world scenarios</p>
     <h1>Training labs</h1>
     <p class="lede">Pick a lab to practise. Each scenario is scored as you answer it, and your results are saved.</p>
     <div id="sim-launcher" hidden></div>
@@ -220,7 +217,6 @@
   <section class="view" id="view-lab" hidden>
     <div class="runner-head">
       <div>
-        <p class="eyebrow" id="lab-eyebrow"></p>
         <h1 id="lab-title"></h1>
         <p class="lede" id="lab-position"></p>
       </div>
@@ -258,26 +254,12 @@
 
   <!-- ---------------------------------------------------------------- results -->
   <section class="view" id="view-result" hidden>
-    <p class="eyebrow">Results</p>
     <h1 id="result-title"></h1>
     <p class="lede" id="result-message"></p>
     <div class="result-summary">
       <div class="result-score">
-        <svg class="result-ring" viewBox="0 0 148 148" aria-hidden="true">
-          <defs>
-            <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" style="stop-color: var(--brand-1)"/>
-              <stop offset="0.55" style="stop-color: var(--brand-2)"/>
-              <stop offset="1" style="stop-color: var(--brand-3)"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="74" cy="74" r="64"/>
-          <circle class="ring-fill" id="result-ring" cx="74" cy="74" r="64" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
-        </svg>
-        <div class="result-score-text">
-          <span class="result-percent" id="result-percent"></span>
-          <span class="result-band" id="result-band"></span>
-        </div>
+        <span class="result-percent" id="result-percent"></span>
+        <span class="result-band" id="result-band"></span>
       </div>
       <dl class="result-stats">
         <div><dt>Points</dt><dd id="result-points"></dd></div>
@@ -299,7 +281,6 @@
     <button class="btn btn-quiet btn-small back-link" data-view="home">&larr; Home</button>
     <div class="escape-head">
       <div>
-        <p class="eyebrow">Practice mode</p>
         <h1>Escape game</h1>
         <p class="lede">Find the access key, answer the questions at each barrier, and reach the firewall. It's practice, so it never changes your official score.</p>
       </div>
