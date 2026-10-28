@@ -33,6 +33,8 @@ flow. Demo passwords are for local development only.
 
 ## Running it
 
+To put it online for free (Render + MongoDB Atlas), see [HOSTING.md](HOSTING.md).
+
 Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`. Start
 MongoDB before the app, or startup fails with a connection error.
 
