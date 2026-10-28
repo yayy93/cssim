@@ -3,12 +3,22 @@
    (js/theme.js sets data-theme). Page layouts live in landing.css and styles.css. */
 
 :root {
-  --page: #ffffff;
-  --page-alt: #f6f7f9;
-  --paper: #ffffff;
-  --ink: #16181d;
-  --ink-soft: #4d515b;
-  --line: #e3e5ea;
+  --page: #f3f3f0;
+  --page-alt: #ebebe6;
+  --paper: #fdfdfb;
+  --ink: #1e2026;
+  --ink-soft: #50545d;
+  --line: #dcdcd5;
+  /* Frosted glass for the big cards, and the rainbow fan behind them (old Apple logo order). */
+  --glass: rgba(253, 253, 251, 0.62);
+  --glass-edge: rgba(30, 32, 38, 0.11);
+  --ray-1: rgba(97, 187, 70, 0.26);
+  --ray-2: rgba(253, 184, 39, 0.32);
+  --ray-3: rgba(245, 130, 31, 0.26);
+  --ray-4: rgba(224, 58, 62, 0.22);
+  --ray-5: rgba(150, 61, 151, 0.22);
+  --ray-6: rgba(0, 157, 220, 0.26);
+  --ray-glint: rgba(255, 255, 255, 0.75);
   --accent: #2450d3;
   --accent-hover: #1b3fae;
   --accent-ink: #ffffff;
@@ -28,10 +38,10 @@
   --lesson-5: #9a5468; --lesson-5-ink: #ffffff;
   --lesson-6: #a8693d; --lesson-6-ink: #ffffff;
   --gold: #c98a12;
-  --scene-sky: #ffffff;
-  --scene-wall: #e6e9ee;
-  --scene-floor: #d6dbe3;
-  --scene-ceiling: #f6f7f9;
+  --scene-sky: #f7f7f4;
+  --scene-wall: #e4e6ea;
+  --scene-floor: #d4d8df;
+  --scene-ceiling: #eeeeea;
   --scene-edge: #9ba3b2;
   --scene-core: #ffd3c0;
   --shadow: 0 1px 2px rgba(20, 24, 33, 0.05), 0 12px 32px rgba(20, 24, 33, 0.08);
@@ -47,6 +57,15 @@
     --page: #2b2d33;
     --page-alt: #31343b;
     --paper: #383b43;
+    --glass: rgba(56, 59, 67, 0.58);
+    --glass-edge: rgba(255, 255, 255, 0.08);
+    --ray-1: rgba(97, 187, 70, 0.22);
+    --ray-2: rgba(253, 184, 39, 0.2);
+    --ray-3: rgba(245, 130, 31, 0.2);
+    --ray-4: rgba(224, 58, 62, 0.2);
+    --ray-5: rgba(170, 80, 175, 0.24);
+    --ray-6: rgba(0, 157, 220, 0.24);
+    --ray-glint: rgba(255, 255, 255, 0.16);
     --ink: #f2f1ee;
     --ink-soft: #c3c4c8;
     --line: #4a4d56;
@@ -82,6 +101,15 @@
   --page: #2b2d33;
   --page-alt: #31343b;
   --paper: #383b43;
+  --glass: rgba(56, 59, 67, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --ray-1: rgba(97, 187, 70, 0.22);
+  --ray-2: rgba(253, 184, 39, 0.2);
+  --ray-3: rgba(245, 130, 31, 0.2);
+  --ray-4: rgba(224, 58, 62, 0.2);
+  --ray-5: rgba(170, 80, 175, 0.24);
+  --ray-6: rgba(0, 157, 220, 0.24);
+  --ray-glint: rgba(255, 255, 255, 0.16);
   --ink: #f2f1ee;
   --ink-soft: #c3c4c8;
   --line: #4a4d56;
@@ -137,6 +165,39 @@ h1 { letter-spacing: -0.025em; }
 p  { margin: 0; }
 
 a { color: var(--accent); }
+
+/* The backdrop: six glassy bands fanning out of the bottom-left corner, like an 80s logo.
+   One gradient, no images; it sits behind everything and fades out with distance. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: conic-gradient(from 0deg at -6% 106%,
+    transparent 0deg 31deg,
+    var(--ray-1) 31deg 36.8deg, var(--ray-glint) 36.8deg 37deg,
+    var(--ray-2) 37deg 42.8deg, var(--ray-glint) 42.8deg 43deg,
+    var(--ray-3) 43deg 48.8deg, var(--ray-glint) 48.8deg 49deg,
+    var(--ray-4) 49deg 54.8deg, var(--ray-glint) 54.8deg 55deg,
+    var(--ray-5) 55deg 60.8deg, var(--ray-glint) 60.8deg 61deg,
+    var(--ray-6) 61deg 67deg,
+    transparent 67deg 360deg);
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.5) 0%, #000 22%, rgba(0, 0, 0, 0.7) 60%, transparent 105%);
+  mask-image: radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.5) 0%, #000 22%, rgba(0, 0, 0, 0.7) 60%, transparent 105%);
+}
+
+/* Big cards are frosted glass, so the bands show through softly behind them. Inputs and answer
+   tiles stay solid for easy reading. The extra "body" outranks each card's own background. */
+body :is(.paper, .auth-card, .home-action, .lab-card, .sim-card, .scenario-card, .intro-card,
+  .result-summary, .review-item, .stat, .admin-detail, .sound-menu, .eq-card, .table-scroll) {
+  background: var(--glass);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+/* Keep each lesson's coloured edge. */
+body .lab-card { border-top-color: var(--lesson); }
 
 :focus-visible {
   outline: 3px solid var(--accent);

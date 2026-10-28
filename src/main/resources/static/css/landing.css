@@ -112,7 +112,7 @@ h3 { font-size: 1.2rem; }
 /* -------------------------------------------------------------- sections */
 
 .section { padding-block: clamp(56px, 8vw, 96px); }
-.section-alt { background: var(--page-alt); }
+.section-alt { background: color-mix(in srgb, var(--page-alt) 45%, transparent); }
 
 .section-head {
   display: grid;
