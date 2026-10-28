@@ -64,8 +64,8 @@
   <section class="view" id="view-auth">
     <div class="auth-layout">
       <div class="auth-intro">
-        <h1>Hi! Come on in.</h1>
-        <p class="lede">Sign in to pick up where you left off, or make a free account. It takes less than a minute, and your first lesson is ready when you are.</p>
+        <h1>Welcome back.</h1>
+        <p class="lede">Sign in to pick up where you left off, or make a free account. It takes less than a minute.</p>
         <a class="back-link" href="/">&larr; Back to home</a>
       </div>
 
@@ -84,7 +84,10 @@
         </label>
         <p class="form-error" id="login-error" role="alert" hidden></p>
         <button class="btn btn-primary" type="submit">Sign in</button>
-        <p class="hint">Demo accounts: <code>student / Student123!</code> &middot; <code>admin / Admin123!</code></p>
+        <div class="demo-login">
+          <p>Demo account: <code>student</code> / <code>Student123!</code></p>
+          <p class="demo-joke">A password printed on the sign-in page? This is not what to do <img class="emoji" src="/images/laugh.svg" alt="laughing emoji" width="22" height="22"></p>
+        </div>
       </form>
 
       <form class="form" id="register-form" hidden>

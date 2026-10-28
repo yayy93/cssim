@@ -870,3 +870,20 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   .progress-fill { transition: none; }
 }
+
+/* ------------------------------------------------------------------ demo login */
+
+/* The demo password, owned up to: a sign-in page should never show one. */
+.demo-login {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.demo-login code { color: var(--ink); }
+.demo-joke { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 500; color: var(--flag); }
+/* Noto emoji as an image, so it looks the same on every device. */
+.emoji { width: 1.35em; height: 1.35em; vertical-align: -0.3em; }
