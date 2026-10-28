@@ -2,8 +2,8 @@
    Colours, type, buttons, the header and the theme toggle come from theme.css, shared with
    the landing page. Single stylesheet, no build step. */
 
-/* Lessons use flat, solid colour and thin borders: no gradients, nothing glossy.
-   --lesson comes from the .lesson-N class (theme.css). */
+/* Paper and ink: cards are outlined sheets with hard shadows (theme.css), each lesson has a
+   printing colour for its stamp. --lesson comes from the .lesson-N class (theme.css). */
 :root { --line-strong: color-mix(in srgb, var(--ink) 20%, var(--page)); }
 
 /* ------------------------------------------------------------------ layout */
@@ -291,9 +291,9 @@ input:focus, select:focus, textarea:focus {
 }
 .home-action:hover { border-color: var(--ink-soft); }
 
-.home-action.is-primary { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.home-action.is-primary:hover { background: var(--accent-soft); }
-.home-action.is-primary .home-action-title { color: var(--accent); }
+/* The thing most worth doing now is a yellow card, like a sticky note on the desk. */
+.home-action.is-primary { background: var(--yellow); color: #1d1b18; }
+.home-action.is-primary .home-action-detail { color: rgba(29, 27, 24, 0.78); }
 
 .home-action-title { font-size: 1.1rem; font-weight: 600; }
 .home-action-detail { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
@@ -313,8 +313,8 @@ input:focus, select:focus, textarea:focus {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
-/* Each lesson is a plain card; its colour is only the thin line along the top, so lessons are
-   easy to tell apart without the page looking like a box of crayons. */
+/* Each lesson is a paper card; its colour is only the number stamp, so lessons are easy to
+   tell apart without the page looking like a box of crayons. */
 .lab-card {
   display: flex;
   flex-direction: column;
@@ -322,11 +322,8 @@ input:focus, select:focus, textarea:focus {
   padding: 22px;
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--lesson);
   border-radius: 10px;
-  transition: border-color 0.15s ease;
 }
-.lab-card:hover { border-color: var(--ink-soft); border-top-color: var(--lesson); }
 
 .lab-card-top { display: flex; align-items: center; gap: 12px; }
 
@@ -334,15 +331,16 @@ input:focus, select:focus, textarea:focus {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  border: 1px solid var(--line-strong);
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  font-weight: 500;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--edge);
+  background: var(--lesson);
+  color: var(--lesson-ink);
+  font-size: 1rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  transform: rotate(-8deg);
 }
 
 .lab-card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; }
@@ -413,10 +411,11 @@ input:focus, select:focus, textarea:focus {
 
 
 .progress-track {
-  height: 4px;
+  height: 12px;
   margin: 18px 0 28px;
-  border-radius: 2px;
-  background: var(--page-alt);
+  border: 1.5px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
   overflow: hidden;
 }
 
@@ -475,9 +474,9 @@ input:focus, select:focus, textarea:focus {
   gap: 10px;
   margin-bottom: 24px;
   padding: 16px 20px;
-  border-left: 3px solid var(--lesson);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--lesson) 12%, var(--paper));
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 6px;
+  background: var(--page-alt);
 }
 .evidence-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; font-size: 1rem; }
 .evidence-label { color: var(--ink-soft); font-weight: 600; }
@@ -492,20 +491,22 @@ input:focus, select:focus, textarea:focus {
   gap: 14px;
   min-height: 60px;
   padding: 14px 18px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
   background: var(--paper);
   font-size: 1.05rem;
   cursor: pointer;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.1s ease, box-shadow 0.1s ease;
 }
 .option input[type="radio"] { accent-color: var(--ink); }
 .option:hover { border-color: var(--ink-soft); }
 
 /* Selected, before submitting. Once answered, the correct/wrong colours take over. */
 .options:not(.is-locked) .option:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--page-alt);
+  border-color: var(--edge);
+  background: var(--paper);
+  box-shadow: var(--hard-sm);
+  transform: translate(-2px, -2px);
 }
 
 .option.is-correct,
@@ -522,7 +523,7 @@ input:focus, select:focus, textarea:focus {
 .options.is-locked .option { cursor: default; }
 .options.is-locked .option:not(.is-correct):not(.is-wrong):hover { border-color: var(--line-strong); }
 
-.feedback { padding-top: 22px; border-top: 2px dashed var(--line-strong); }
+.feedback { padding-top: 22px; border-top: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
 
 /* Feedback after an answer (js/feedback.js): a short personal verdict, what you picked, one
    line to remember, and the full explanation behind "Why?". Used by lessons and the game. */
@@ -629,7 +630,8 @@ input:focus, select:focus, textarea:focus {
 
 .escape-screen {
   aspect-ratio: 16 / 10;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--edge);
+  box-shadow: var(--hard);
   border-radius: 10px;
   font-size: clamp(10px, 1.6cqw, 15px);
 }
@@ -666,8 +668,9 @@ input:focus, select:focus, textarea:focus {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--edge);
   border-radius: 8px;
+  box-shadow: var(--hard-sm);
   background: var(--scene-sky);
 }
 .escape-map-wrap .hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 0.88rem; }

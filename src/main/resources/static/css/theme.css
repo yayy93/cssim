@@ -3,48 +3,53 @@
    (js/theme.js sets data-theme). Page layouts live in landing.css and styles.css. */
 
 :root {
-  --page: #f3f3f0;
-  --page-alt: #ebebe6;
-  --paper: #fdfdfb;
-  --ink: #1e2026;
-  --ink-soft: #50545d;
-  --line: #dcdcd5;
-  /* Frosted glass for the big cards, and the rainbow fan behind them (old Apple logo order). */
-  --glass: rgba(253, 253, 251, 0.62);
-  --glass-edge: rgba(30, 32, 38, 0.11);
-  --ray-1: rgba(97, 187, 70, 0.26);
-  --ray-2: rgba(253, 184, 39, 0.32);
-  --ray-3: rgba(245, 130, 31, 0.26);
-  --ray-4: rgba(224, 58, 62, 0.22);
-  --ray-5: rgba(150, 61, 151, 0.22);
-  --ray-6: rgba(0, 157, 220, 0.26);
-  --ray-glint: rgba(255, 255, 255, 0.75);
-  --accent: #2450d3;
-  --accent-hover: #1b3fae;
+  /* Paper and ink: warm paper, near-black ink, and the three printing primaries. */
+  --page: #f2ecdf;
+  --page-alt: #e9e1d0;
+  --paper: #fffdf7;
+  --ink: #1d1b18;
+  --ink-soft: #5d574d;
+  --line: #d9d0bd;
+  --edge: #1d1b18;
+  --hard: 5px 5px 0 var(--edge);
+  --hard-sm: 3px 3px 0 var(--edge);
+  --red: #e23d28;
+  --yellow: #f6c21c;
+  --blue: #1f5fc4;
+  --accent: #1f5fc4;
+  --accent-hover: #194fa6;
   --accent-ink: #ffffff;
-  --accent-soft: #eaf0ff;
+  --accent-soft: #e3ecfb;
   --flag: #c2410f;
   --flag-soft: #fff0e8;
   --good: #1f7a3d;
   --good-soft: #e8f6ec;
   --mid: #8a5600;
   --mid-soft: #fdf1d8;
-  /* Lesson palette: one solid, muted colour per lesson. Green and orange-red are left out on
-     purpose; they mean correct and wrong. */
-  --lesson-1: #4a64a8; --lesson-1-ink: #ffffff;
-  --lesson-2: #a7823a; --lesson-2-ink: #ffffff;
-  --lesson-3: #3d7a73; --lesson-3-ink: #ffffff;
-  --lesson-4: #6d5f9c; --lesson-4-ink: #ffffff;
-  --lesson-5: #9a5468; --lesson-5-ink: #ffffff;
-  --lesson-6: #a8693d; --lesson-6-ink: #ffffff;
-  --gold: #c98a12;
-  --scene-sky: #f7f7f4;
-  --scene-wall: #e4e6ea;
-  --scene-floor: #d4d8df;
-  --scene-ceiling: #eeeeea;
-  --scene-edge: #9ba3b2;
+  /* The see-through glass shapes behind everything. */
+  --glass-red: rgba(226, 61, 40, 0.42);
+  --glass-red-2: rgba(226, 61, 40, 0.14);
+  --glass-yellow: rgba(246, 194, 28, 0.55);
+  --glass-yellow-2: rgba(246, 194, 28, 0.18);
+  --glass-blue: rgba(31, 95, 196, 0.36);
+  --glass-blue-2: rgba(31, 95, 196, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --grain: 0.3;
+  /* One printing colour per lesson, for its number stamp. */
+  --lesson-1: #1f5fc4; --lesson-1-ink: #ffffff;
+  --lesson-2: #f6c21c; --lesson-2-ink: #1d1b18;
+  --lesson-3: #e23d28; --lesson-3-ink: #ffffff;
+  --lesson-4: #6a4fb3; --lesson-4-ink: #ffffff;
+  --lesson-5: #ee7d22; --lesson-5-ink: #1d1b18;
+  --lesson-6: #138a8a; --lesson-6-ink: #ffffff;
+  --gold: #d99a14;
+  --scene-sky: #f4efe4;
+  --scene-wall: #e8e0cf;
+  --scene-floor: #d9cfba;
+  --scene-ceiling: #efe8da;
+  --scene-edge: #7a705f;
   --scene-core: #ffd3c0;
-  --shadow: 0 1px 2px rgba(20, 24, 33, 0.05), 0 12px 32px rgba(20, 24, 33, 0.08);
+  --shadow: 0 1px 2px rgba(29, 27, 24, 0.06), 0 10px 24px -10px rgba(29, 27, 24, 0.2);
 
   --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -54,89 +59,99 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #2b2d33;
-    --page-alt: #31343b;
-    --paper: #383b43;
-    --glass: rgba(56, 59, 67, 0.58);
-    --glass-edge: rgba(255, 255, 255, 0.08);
-    --ray-1: rgba(97, 187, 70, 0.22);
-    --ray-2: rgba(253, 184, 39, 0.2);
-    --ray-3: rgba(245, 130, 31, 0.2);
-    --ray-4: rgba(224, 58, 62, 0.2);
-    --ray-5: rgba(170, 80, 175, 0.24);
-    --ray-6: rgba(0, 157, 220, 0.24);
-    --ray-glint: rgba(255, 255, 255, 0.16);
-    --ink: #f2f1ee;
-    --ink-soft: #c3c4c8;
-    --line: #4a4d56;
-    --accent: #93b2ff;
-    --accent-hover: #adc4ff;
-    --accent-ink: #182033;
-    --accent-soft: #3b4359;
+    --page: #191814;
+    --page-alt: #211f1a;
+    --paper: #25231e;
+    --ink: #f1ebde;
+    --ink-soft: #b8b0a1;
+    --line: #3a372f;
+    --edge: #8f887a;
+    --hard: 5px 5px 0 #0a0908;
+    --hard-sm: 3px 3px 0 #0a0908;
+    --red: #ff6a52;
+    --yellow: #f6c21c;
+    --blue: #6f9cff;
+    --accent: #7aa7ff;
+    --accent-hover: #9cbdff;
+    --accent-ink: #12110e;
+    --accent-soft: #26304a;
     --flag: #ffa27f;
-    --flag-soft: #4b3c37;
+    --flag-soft: #3b2a22;
     --good: #8fdca7;
-    --good-soft: #34473b;
+    --good-soft: #1f3326;
     --mid: #f3c46b;
-    --mid-soft: #4a4232;
-    --lesson-1: #8aa3e6; --lesson-1-ink: #1b1d22;
-    --lesson-2: #e2bb5e; --lesson-2-ink: #1b1d22;
-    --lesson-3: #5fb0a8; --lesson-3-ink: #1b1d22;
-    --lesson-4: #a78fd8; --lesson-4-ink: #1b1d22;
-    --lesson-5: #dd8aa3; --lesson-5-ink: #1b1d22;
-    --lesson-6: #e6a26b; --lesson-6-ink: #1b1d22;
+    --mid-soft: #3a3122;
+    --glass-red: rgba(226, 61, 40, 0.34);
+    --glass-red-2: rgba(226, 61, 40, 0.08);
+    --glass-yellow: rgba(246, 194, 28, 0.3);
+    --glass-yellow-2: rgba(246, 194, 28, 0.06);
+    --glass-blue: rgba(80, 135, 235, 0.38);
+    --glass-blue-2: rgba(80, 135, 235, 0.1);
+    --glass-edge: rgba(255, 255, 255, 0.14);
+    --grain: 0.18;
+    --lesson-1: #6f9cff; --lesson-1-ink: #12110e;
+    --lesson-2: #f6c21c; --lesson-2-ink: #12110e;
+    --lesson-3: #ff7a63; --lesson-3-ink: #12110e;
+    --lesson-4: #a993f0; --lesson-4-ink: #12110e;
+    --lesson-5: #ffa45c; --lesson-5-ink: #12110e;
+    --lesson-6: #3cc4c4; --lesson-6-ink: #12110e;
     --gold: #f3c46b;
-    --scene-sky: #2b2d33;
-    --scene-wall: #3d4049;
-    --scene-floor: #25272c;
-    --scene-ceiling: #303238;
-    --scene-edge: #5e626d;
+    --scene-sky: #191814;
+    --scene-wall: #2c2a24;
+    --scene-floor: #1f1d18;
+    --scene-ceiling: #22201b;
+    --scene-edge: #6d665a;
     --scene-core: #ffdacd;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.24);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -10px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --page: #2b2d33;
-  --page-alt: #31343b;
-  --paper: #383b43;
-  --glass: rgba(56, 59, 67, 0.58);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --ray-1: rgba(97, 187, 70, 0.22);
-  --ray-2: rgba(253, 184, 39, 0.2);
-  --ray-3: rgba(245, 130, 31, 0.2);
-  --ray-4: rgba(224, 58, 62, 0.2);
-  --ray-5: rgba(170, 80, 175, 0.24);
-  --ray-6: rgba(0, 157, 220, 0.24);
-  --ray-glint: rgba(255, 255, 255, 0.16);
-  --ink: #f2f1ee;
-  --ink-soft: #c3c4c8;
-  --line: #4a4d56;
-  --accent: #93b2ff;
-  --accent-hover: #adc4ff;
-  --accent-ink: #182033;
-  --accent-soft: #3b4359;
+  --page: #191814;
+  --page-alt: #211f1a;
+  --paper: #25231e;
+  --ink: #f1ebde;
+  --ink-soft: #b8b0a1;
+  --line: #3a372f;
+  --edge: #8f887a;
+  --hard: 5px 5px 0 #0a0908;
+  --hard-sm: 3px 3px 0 #0a0908;
+  --red: #ff6a52;
+  --yellow: #f6c21c;
+  --blue: #6f9cff;
+  --accent: #7aa7ff;
+  --accent-hover: #9cbdff;
+  --accent-ink: #12110e;
+  --accent-soft: #26304a;
   --flag: #ffa27f;
-  --flag-soft: #4b3c37;
+  --flag-soft: #3b2a22;
   --good: #8fdca7;
-  --good-soft: #34473b;
+  --good-soft: #1f3326;
   --mid: #f3c46b;
-  --mid-soft: #4a4232;
-  --lesson-1: #8aa3e6; --lesson-1-ink: #1b1d22;
-  --lesson-2: #e2bb5e; --lesson-2-ink: #1b1d22;
-  --lesson-3: #5fb0a8; --lesson-3-ink: #1b1d22;
-  --lesson-4: #a78fd8; --lesson-4-ink: #1b1d22;
-  --lesson-5: #dd8aa3; --lesson-5-ink: #1b1d22;
-  --lesson-6: #e6a26b; --lesson-6-ink: #1b1d22;
+  --mid-soft: #3a3122;
+  --glass-red: rgba(226, 61, 40, 0.34);
+  --glass-red-2: rgba(226, 61, 40, 0.08);
+  --glass-yellow: rgba(246, 194, 28, 0.3);
+  --glass-yellow-2: rgba(246, 194, 28, 0.06);
+  --glass-blue: rgba(80, 135, 235, 0.38);
+  --glass-blue-2: rgba(80, 135, 235, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --grain: 0.18;
+  --lesson-1: #6f9cff; --lesson-1-ink: #12110e;
+  --lesson-2: #f6c21c; --lesson-2-ink: #12110e;
+  --lesson-3: #ff7a63; --lesson-3-ink: #12110e;
+  --lesson-4: #a993f0; --lesson-4-ink: #12110e;
+  --lesson-5: #ffa45c; --lesson-5-ink: #12110e;
+  --lesson-6: #3cc4c4; --lesson-6-ink: #12110e;
   --gold: #f3c46b;
-  --scene-sky: #2b2d33;
-  --scene-wall: #3d4049;
-  --scene-floor: #25272c;
-  --scene-ceiling: #303238;
-  --scene-edge: #5e626d;
+  --scene-sky: #191814;
+  --scene-wall: #2c2a24;
+  --scene-floor: #1f1d18;
+  --scene-ceiling: #22201b;
+  --scene-edge: #6d665a;
   --scene-core: #ffdacd;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.24);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -10px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -160,44 +175,106 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
-h1 { letter-spacing: -0.025em; }
+h1, h2, h3 { margin: 0; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-weight: 800; letter-spacing: -0.035em; }
 p  { margin: 0; }
 
 a { color: var(--accent); }
 
-/* The backdrop: six glassy bands fanning out of the bottom-left corner, like an 80s logo.
-   One gradient, no images; it sits behind everything and fades out with distance. */
-body::before {
+/* ------------------------------------------------------------ backdrop */
+
+/* Three big see-through shapes in the printing primaries (markup: .backdrop at the top of
+   <body>), with paper grain over the page. Both sit behind the content and never repaint. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shape { position: absolute; display: block; }
+.shape-circle {
+  width: clamp(240px, 34vw, 480px);
+  aspect-ratio: 1;
+  right: -7vw;
+  top: -12vw;
+  border-radius: 50%;
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(150deg, var(--glass-red), var(--glass-red-2));
+  box-shadow: inset 0 2px 0 var(--glass-edge);
+}
+.shape-square {
+  width: clamp(150px, 19vw, 280px);
+  aspect-ratio: 1;
+  right: 5vw;
+  top: 58vh;
+  border-radius: 26px;
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(150deg, var(--glass-yellow), var(--glass-yellow-2));
+  box-shadow: inset 0 2px 0 var(--glass-edge);
+  transform: rotate(14deg);
+}
+.shape-triangle {
+  width: clamp(240px, 30vw, 440px);
+  aspect-ratio: 1 / 0.87;
+  left: -6vw;
+  bottom: -9vh;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, var(--glass-blue), var(--glass-blue-2));
+  transform: rotate(-12deg);
+}
+
+/* Paper grain: a small noise tile, so the page looks printed rather than flat. */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: conic-gradient(from 0deg at -6% 106%,
-    transparent 0deg 31deg,
-    var(--ray-1) 31deg 36.8deg, var(--ray-glint) 36.8deg 37deg,
-    var(--ray-2) 37deg 42.8deg, var(--ray-glint) 42.8deg 43deg,
-    var(--ray-3) 43deg 48.8deg, var(--ray-glint) 48.8deg 49deg,
-    var(--ray-4) 49deg 54.8deg, var(--ray-glint) 54.8deg 55deg,
-    var(--ray-5) 55deg 60.8deg, var(--ray-glint) 60.8deg 61deg,
-    var(--ray-6) 61deg 67deg,
-    transparent 67deg 360deg);
-  -webkit-mask-image: radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.5) 0%, #000 22%, rgba(0, 0, 0, 0.7) 60%, transparent 105%);
-  mask-image: radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.5) 0%, #000 22%, rgba(0, 0, 0, 0.7) 60%, transparent 105%);
+  opacity: var(--grain);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Big cards are frosted glass, so the bands show through softly behind them. Inputs and answer
-   tiles stay solid for easy reading. The extra "body" outranks each card's own background. */
+/* ------------------------------------------------------------ paper + ink */
+
+/* Cards are sheets of paper: an ink outline and a hard offset shadow, like a printed card
+   laid on the desk. The extra "body" outranks each card's own rule. */
 body :is(.paper, .auth-card, .home-action, .lab-card, .sim-card, .scenario-card, .intro-card,
-  .result-summary, .review-item, .stat, .admin-detail, .sound-menu, .eq-card, .table-scroll) {
-  background: var(--glass);
-  border-color: var(--glass-edge);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  .result-summary, .stat, .admin-detail, .eq-card, .table-scroll) {
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  box-shadow: var(--hard);
 }
-/* Keep each lesson's coloured edge. */
-body .lab-card { border-top-color: var(--lesson); }
+
+/* Cards you can press lift towards you on hover and sink when clicked. */
+body :is(.home-action, .lab-card) { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+body :is(.home-action, .lab-card):hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--edge); }
+body .home-action:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--edge); }
+
+/* A strip of yellow tape across the top edge. */
+.taped { position: relative; }
+.taped::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: color-mix(in srgb, var(--yellow) 62%, transparent);
+  border-inline: 1px dashed rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+
+/* A marker stroke under a few key words, drawn by hand rather than a straight underline. */
+.marker {
+  padding-inline: 0.06em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M2 10 C 40 4, 80 14, 120 8 S 180 6, 198 9' fill='none' stroke='%23f6c21c' stroke-width='9' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E") no-repeat 0 92% / 100% 0.42em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -235,25 +312,26 @@ body .lab-card { border-top-color: var(--lesson); }
   min-height: 44px;
   padding: 0 18px;
   border-radius: 8px;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   font: inherit;
   font-size: 0.97rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--red); }
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--red); }
 
-.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn-ghost:hover { border-color: var(--ink-soft); }
+.btn-ghost { background: var(--paper); color: var(--ink); border-color: var(--edge); }
+.btn-ghost:hover { box-shadow: var(--hard-sm); transform: translate(-1px, -1px); }
 
 /* A plain .btn is the outlined secondary button. */
-.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger) { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):hover { border-color: var(--ink-soft); }
+.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger) { background: var(--paper); color: var(--ink); border-color: var(--edge); }
+.btn:not(.btn-primary):not(.btn-quiet):not(.btn-danger):hover { box-shadow: var(--hard-sm); transform: translate(-1px, -1px); }
 
 .btn-quiet { background: transparent; color: var(--ink-soft); }
 .btn-quiet:hover { color: var(--ink); background: var(--page-alt); }
@@ -292,9 +370,9 @@ body .lab-card { border-top-color: var(--lesson); }
 .wordmark {
   color: var(--ink);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
 }
 .wordmark span { font-weight: 400; color: var(--ink-soft); }
 
@@ -343,9 +421,9 @@ body .lab-card { border-top-color: var(--lesson); }
   width: 280px;
   padding: 8px;
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  border: 1.5px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: var(--hard-sm);
 }
 
 /* An on/off switch: the whole row is the button, with a clear label and state. */

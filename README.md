@@ -89,18 +89,22 @@ a separate `cssim-test` database and does not seed.
 
 ## Look and feel
 
-The landing page (`/` for visitors) and the signed-in app share one design: a plain white
-page, content on "paper" cards, and the Lexend typeface, which was designed for easy
-reading. The audience includes children and older learners, so text starts at 18px,
-buttons and answer options are at least 48px tall, and wording stays plain.
+The landing page (`/` for visitors) and the signed-in app share one handmade, printed look:
+warm paper, ink outlines and hard offset shadows on cards and buttons (they press in when
+clicked), a little paper grain, yellow tape and a marker underline here and there. Behind
+everything sit three big see-through glass shapes in the printing primaries: a red circle, a
+yellow square and a blue triangle. Text is Inter, starting at 17px, and wording stays plain.
 
-- **One theme for every page.** Colours, type, buttons, the header and the theme toggle
-  live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
+- **One theme for every page.** Colours, type, buttons, the header, the backdrop and the theme
+  toggle live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
   `css/styles.css`. Retuning the palette means editing the tokens at the top of `theme.css`.
 - **Light and dark mode.** Pages follow the operating system until someone presses the
-  toggle in the header; that choice is remembered in the browser.
-- **Green means correct, orange-red means wrong.** No other part of the UI uses those two
-  colours for decoration, so answer feedback is never ambiguous.
+  toggle in the header; that choice is remembered in the browser. Dark mode is ink-dark paper
+  with the same shapes glowing softly.
+- **Each lesson has a printing colour** for its number stamp, and nothing else, so the lab
+  list stays calm.
+- **Right and wrong never rely on colour alone.** Feedback is green or orange-red and always
+  says in words whether the answer was right.
 - **Game previews are pictures.** The escape game previews on the landing page are still
   images rendered once from the game's real geometry, so visitors' browsers never run 3D.
 
