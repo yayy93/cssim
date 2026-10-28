@@ -133,6 +133,16 @@ follows light and dark mode and matches the landing page previews.
 - **Feedback teaches.** After each answer you see what you picked, the safer answer, one line to
   remember and a "Why?" for the full explanation (`js/feedback.js`, shared with the lessons).
 
+### Sound
+
+- **Music** plays only in the escape game: two calm CC0 loops ("Mirrorshade" by James Gargette,
+  from OpenGameArt), one for the maze and one for the sentinel. Credits are in
+  `static/audio/CREDITS.md`.
+- **Sound effects** (steps, the key, barriers, right and wrong answers) are made in the browser
+  with the Web Audio API in `js/sound.js`, so there are no extra files or licences.
+- **Easy to turn off.** The speaker button in the header has a switch for each, and the same
+  switches sit next to the game. The choice is remembered on that device.
+
 ## The Unity escape run (optional)
 
 `sim-unity/` is a Unity 6 project that turns the same question bank into a first-person
