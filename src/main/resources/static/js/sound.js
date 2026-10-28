@@ -14,7 +14,7 @@
   // seamless loop instead of a hiccup every 18 seconds.
   const LOOP_START = 0.045;
   const LOOP_TAIL = 0.014;
-  const MUSIC_LEVEL = 0.32;
+  const MUSIC_LEVEL = 0.18;
   const EFFECTS_LEVEL = 0.5;
 
   const prefs = { effects: true, music: true };
