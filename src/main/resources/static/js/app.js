@@ -33,6 +33,36 @@
     return node;
   }
 
+  /** Line icons (24px grid, drawn with the current text colour). Static strings only. */
+  const ICONS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M16 7l3 3M14 9l2 2"/>',
+    shield: '<path d="M12 3 19 6v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c1.8.8 3 2.9 3 5.7"/>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12.5 15H17"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    game: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  };
+  const TOPIC_ICONS = {
+    Phishing: 'mail', URLs: 'link', Passwords: 'key', MFA: 'shield', 'Social engineering': 'users', 'Log analysis': 'terminal',
+  };
+  /** What each kind of evidence is shown as: the title bar of its window. */
+  const EVIDENCE_WINDOWS = {
+    PHISHING_EMAIL: 'Inbox', URL_INSPECTION: 'Browser', LOG_ANALYSIS: 'Terminal', POLICY_DECISION: 'Details',
+  };
+  const LEVELS = { BEGINNER: 1, INTERMEDIATE: 2, ADVANCED: 3 };
+
+  function icon(name, size = 22) {
+    const span = el('span', { className: 'icon', attrs: { 'aria-hidden': 'true' } });
+    span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.shield}</svg>`;
+    return span;
+  }
+
+  const titleCase = (word) => (word ? word.charAt(0) + word.slice(1).toLowerCase() : '');
+
   /** How many colours the lesson palette in theme.css has (.lesson-1 to .lesson-6). */
   const LESSON_COLOURS = 6;
 
@@ -244,7 +274,12 @@
 
   async function openLabs() {
     try {
-      state.labs = await api('/api/labs');
+      const [labs, progress] = await Promise.all([
+        api('/api/labs'),
+        api('/api/users/me/progress').catch(() => null),
+      ]);
+      state.labs = labs;
+      state.best = new Map(((progress && progress.labProgress) || []).map((p) => [p.labId, p]));
       await detectSimulation();
       renderLabs();
       showView('labs');
@@ -280,21 +315,33 @@
 
       const actions = el('div', { className: 'row-actions card-actions' }, [start]);
 
+      const level = LEVELS[lab.difficulty] || 1;
+      const best = state.best && state.best.get(lab.id);
+      const bestBlock = best && best.attempts > 0
+        ? el('div', { className: 'lab-best' }, [
+          el('div', { className: 'lab-best-row' }, [el('span', { text: 'Your best' }), el('strong', { text: `${best.bestPercentage}%` })]),
+          el('div', { className: 'lab-best-track' }, [el('span', { attrs: { style: `width: ${best.bestPercentage}%` } })]),
+        ])
+        : null;
+      if (bestBlock) start.textContent = 'Try again';
+
       grid.appendChild(el('article', { className: `lab-card ${lessonClass(lab.id)}` }, [
         el('div', { className: 'lab-card-top' }, [
-          el('span', { className: 'lesson-num', text: String(index + 1), attrs: { 'aria-hidden': 'true' } }),
-          el('div', { className: 'lab-tags' }, [
-            el('span', { className: `tag tag-${lab.difficulty}`, text: lab.difficulty }),
-            el('span', { className: 'tag', text: lab.category }),
+          el('span', { className: 'topic-icon' }, [icon(TOPIC_ICONS[lab.topic], 22)]),
+          el('span', { className: 'meter', attrs: { 'data-level': level, title: titleCase(lab.difficulty) } }, [
+            el('span', { className: 'meter-bars', attrs: { 'aria-hidden': 'true' } }, [el('i'), el('i'), el('i')]),
+            el('span', { text: titleCase(lab.difficulty) }),
           ]),
         ]),
         el('div', { className: 'lab-card-body' }, [
+          el('p', { className: 'lab-meta', text: `${String(index + 1).padStart(2, '0')}  /  ${lab.category}` }),
           el('h3', { text: lab.title }),
           el('p', { text: lab.description }),
           el('p', {
             className: 'hint',
-            text: `${lab.scenarioCount} scenario${lab.scenarioCount === 1 ? '' : 's'} - ${lab.totalPoints} points`,
+            text: `${lab.scenarioCount} question${lab.scenarioCount === 1 ? '' : 's'}, ${lab.totalPoints} points`,
           }),
+          bestBlock,
           actions,
         ]),
       ]));
@@ -340,6 +387,8 @@
       state.attempt = attempt;
       state.scenarios = scenarios;
       paintLesson(labId);
+      const lab = state.labs.find((l) => l.id === labId);
+      $('#lab-eyebrow').textContent = lab ? `${lab.topic}  ·  ${titleCase(lab.difficulty)}` : 'Lesson';
       // Resuming: the server already knows how many scenarios were answered.
       state.index = Math.min(attempt.answeredCount, scenarios.length - 1);
       if (attempt.answeredCount >= scenarios.length) {
@@ -393,6 +442,7 @@
     const evidence = $('#scenario-evidence');
     evidence.replaceChildren();
     evidence.hidden = !scenario.evidence.length;
+    evidence.dataset.window = EVIDENCE_WINDOWS[scenario.type] || 'Details';
     scenario.evidence.forEach((item) => {
       evidence.appendChild(el('div', { className: 'evidence-row' }, [
         el('div', { className: 'evidence-label', text: item.label }),
@@ -523,6 +573,9 @@
         ? `Good effort, ${name}. You got ${result.correctCount} of ${result.totalScenarios}. Read the ${missed === 1 ? 'one' : missed} you missed below, then try again.`
         : `Thanks for sticking with it, ${name}. Read the takeaways below, then try again. Most people improve a lot on a second go.`;
     $('#result-percent').textContent = `${result.percentage}%`;
+    const ring = $('#result-ring');
+    ring.style.strokeDashoffset = '100';
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = String(100 - result.percentage); }));
     $('#result-band').textContent = result.performanceBand;
     $('#result-points').textContent = `${result.score} / ${result.maxScore}`;
     $('#result-correct').textContent = `${result.correctCount} / ${result.totalScenarios}`;
@@ -577,15 +630,32 @@
 
     // The unfinished attempt, if there is one, decides whether Continue is offered at all.
     let unfinished = null;
+    let progress = null;
     try {
-      const progress = await api('/api/users/me/progress');
+      progress = await api('/api/users/me/progress');
       unfinished = (progress.recentAttempts || []).find((a) => a.status !== 'COMPLETED') || null;
     } catch (_) {
       // A home screen that cannot reach progress should still offer the other two actions.
       unfinished = null;
     }
 
+    renderHomeStats(progress);
     renderHomeActions(unfinished);
+  }
+
+  function renderHomeStats(progress) {
+    const host = $('#home-stats');
+    host.replaceChildren();
+    const total = state.labs.length || 6;
+    const stats = [
+      [`${progress ? progress.labsCompleted : 0}/${total}`, 'Labs completed'],
+      [progress && progress.completedAttempts ? `${progress.averagePercentage}%` : '-', 'Average score'],
+      [progress ? progress.totalScore.toLocaleString() : '0', 'Points earned'],
+    ];
+    stats.forEach(([value, label]) => host.appendChild(el('div', { className: 'home-stat' }, [
+      el('span', { className: 'home-stat-value', text: value }),
+      el('span', { className: 'home-stat-label', text: label }),
+    ])));
   }
 
   function renderHomeActions(unfinished) {
@@ -597,6 +667,7 @@
     if (unfinished) {
       host.appendChild(homeAction({
         title: 'Continue',
+        glyph: 'play',
         detail: `${unfinished.labTitle}. Pick up where you stopped.`,
         primary: true,
         onPick: () => startLab(unfinished.labId),
@@ -605,6 +676,7 @@
 
     host.appendChild(homeAction({
       title: 'Start a lab',
+      glyph: 'grid',
       detail: 'Work through scenarios and get an explanation after every answer',
       primary: !unfinished,
       onPick: () => openLabs(),
@@ -612,15 +684,18 @@
 
     host.appendChild(homeAction({
       title: 'Escape game',
+      glyph: 'game',
       detail: 'Find the key and answer a question at every barrier. Practice only, it never changes your score.',
       onPick: () => openEscape(),
     }));
   }
 
-  function homeAction({ title, detail, primary = false, onPick }) {
+  function homeAction({ title, detail, glyph, primary = false, onPick }) {
     const card = el('button', { className: `home-action${primary ? ' is-primary' : ''}` }, [
+      el('span', { className: 'home-action-icon' }, [icon(glyph, 20)]),
       el('span', { className: 'home-action-title', text: title }),
       el('span', { className: 'home-action-detail', text: detail }),
+      el('span', { className: 'home-action-go' }, [icon('arrow', 18)]),
     ]);
     card.addEventListener('click', onPick);
     return card;

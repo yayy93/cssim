@@ -89,10 +89,13 @@ a separate `cssim-test` database and does not seed.
 
 ## Look and feel
 
-The landing page (`/` for visitors) and the signed-in app share one design: a plain white
-page, content on "paper" cards, and the Lexend typeface, which was designed for easy
-reading. The audience includes children and older learners, so text starts at 18px,
-buttons and answer options are at least 48px tall, and wording stays plain.
+The landing page (`/` for visitors) and the signed-in app share one design: frosted glass
+cards over soft indigo, violet and pink glows and a faint dot grid, with an indigo to pink
+brand gradient used sparingly (the shield logo, a few key words, progress bars and the
+results ring). Headings are set in Space Grotesk, reading text in Inter and small labels in
+JetBrains Mono. Each lesson has its own colour and line icon; evidence appears in an app
+window (Inbox, Browser, Terminal) and answers are lettered A to D. Text starts at 17px,
+buttons and answer options are at least 44px tall, and wording stays plain.
 
 - **One theme for every page.** Colours, type, buttons, the header and the theme toggle
   live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
