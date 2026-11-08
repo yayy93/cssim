@@ -3,6 +3,7 @@ package com.cssim.config;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -13,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.cssim.config.LabContent.SeedLab;
+import com.cssim.model.AnswerOption;
+import com.cssim.model.EvidenceItem;
 import com.cssim.model.Lab;
 import com.cssim.model.Role;
 import com.cssim.model.Scenario;
@@ -23,8 +26,8 @@ import com.cssim.repository.UserRepository;
 
 /**
  * Loads the starter labs and demo accounts the first time the application runs against an
- * empty database. It never overwrites existing data, so an administrator's edits survive
- * a restart.
+ * empty database. On later starts it inserts catalogue labs whose titles are not stored
+ * yet. It never overwrites existing data, so an administrator's edits survive a restart.
  */
 @Component
 @Profile("!test")
@@ -59,6 +62,8 @@ public class DataSeeder implements CommandLineRunner {
         seedUsers();
         seedLabs();
         backfillTopicsAndDifficulty();
+        backfillMedia();
+        replaceMediaSrc("/media/ai-judge-judy.mp4", "/media/ai-judge-judy-2.mp4");
     }
 
     /**
@@ -115,6 +120,87 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
+    /**
+     * Copies picture, video, and audio onto catalogue scenarios that were stored before
+     * those files existed. It only fills a scenario that has no media yet, so a later
+     * edit is left alone.
+     */
+    private void backfillMedia() {
+        Map<String, SeedLab> byTitle = LabContent.all().stream()
+                .collect(Collectors.toMap(seed -> seed.lab().getTitle(), seed -> seed, (a, b) -> a));
+
+        int updated = 0;
+        for (Lab lab : labRepository.findAll()) {
+            SeedLab seed = byTitle.get(lab.getTitle());
+            if (seed == null) {
+                continue;
+            }
+            String previousVideoIntro = "Decide whether a video, commercial, or social ad is showing something that "
+                    + "really happened, and what to do before you buy or share.";
+            if (previousVideoIntro.equals(lab.getDescription())) {
+                lab.setDescription(seed.lab().getDescription());
+                labRepository.save(lab);
+            }
+            Map<Integer, Scenario> seedByOrder = seed.scenarios().stream()
+                    .collect(Collectors.toMap(Scenario::getOrderIndex, scenario -> scenario, (a, b) -> a));
+
+            for (Scenario stored : scenarioRepository.findByLabIdOrderByOrderIndexAsc(lab.getId())) {
+                if (hasMedia(stored)) {
+                    continue;
+                }
+                Scenario authored = seedByOrder.get(stored.getOrderIndex());
+                if (authored == null || !hasMedia(authored)) {
+                    continue;
+                }
+                stored.setTitle(authored.getTitle());
+                stored.setScenarioText(authored.getScenarioText());
+                stored.setExplanation(authored.getExplanation());
+                stored.setEvidence(authored.getEvidence().stream().map(this::copyEvidence).toList());
+                stored.setOptions(authored.getOptions().stream()
+                        .map(option -> new AnswerOption(option.getId(), option.getText(), option.isCorrect()))
+                        .toList());
+                scenarioRepository.save(stored);
+                updated++;
+            }
+        }
+
+        if (updated > 0) {
+            log.info("Attached lesson media to {} scenarios", updated);
+        }
+    }
+
+    private void replaceMediaSrc(String from, String to) {
+        int updated = 0;
+        for (Scenario stored : scenarioRepository.findAll()) {
+            boolean changed = false;
+            for (EvidenceItem item : stored.getEvidence()) {
+                if (from.equals(item.getMediaSrc())) {
+                    item.setMediaSrc(to);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                scenarioRepository.save(stored);
+                updated++;
+            }
+        }
+        if (updated > 0) {
+            log.info("Replaced media path {} on {} scenarios", from, updated);
+        }
+    }
+
+    private boolean hasMedia(Scenario scenario) {
+        return scenario.getEvidence().stream()
+                .anyMatch(item -> item.getMediaSrc() != null && !item.getMediaSrc().isBlank());
+    }
+
+    private EvidenceItem copyEvidence(EvidenceItem source) {
+        EvidenceItem copy = new EvidenceItem(source.getLabel(), source.getValue());
+        copy.setMediaKind(source.getMediaKind());
+        copy.setMediaSrc(source.getMediaSrc());
+        return copy;
+    }
+
     private void seedUsers() {
         createIfAbsent(properties.getAdminUsername(), properties.getAdminEmail(),
                 properties.getAdminPassword(), Role.ADMIN);
@@ -131,14 +217,27 @@ public class DataSeeder implements CommandLineRunner {
                 role, username);
     }
 
+    /**
+     * Inserts catalogue labs whose titles are not already stored.
+     *
+     * <p>A database that already has labs is left alone except for titles that are new to
+     * this version. Existing labs and any administrator edits are not overwritten.
+     */
     private void seedLabs() {
-        if (labRepository.count() > 0) {
-            log.info("Labs already present ({}), skipping lab seed", labRepository.count());
-            return;
+        Set<String> existingTitles = labRepository.findAll().stream()
+                .map(Lab::getTitle)
+                .collect(Collectors.toSet());
+        if (!existingTitles.isEmpty()) {
+            log.info("Labs already present ({}), adding only catalogue labs that are missing",
+                    existingTitles.size());
         }
 
+        int labsAdded = 0;
         int scenarioCount = 0;
         for (SeedLab seed : LabContent.all()) {
+            if (existingTitles.contains(seed.lab().getTitle())) {
+                continue;
+            }
             Lab lab = labRepository.save(seed.lab());
 
             List<Scenario> scenarios = new ArrayList<>();
@@ -147,9 +246,12 @@ public class DataSeeder implements CommandLineRunner {
                 scenarios.add(scenario);
             }
             scenarioRepository.saveAll(scenarios);
+            labsAdded++;
             scenarioCount += scenarios.size();
         }
 
-        log.info("Seeded {} labs containing {} scenarios", LabContent.all().size(), scenarioCount);
+        if (labsAdded > 0) {
+            log.info("Seeded {} labs containing {} scenarios", labsAdded, scenarioCount);
+        }
     }
 }

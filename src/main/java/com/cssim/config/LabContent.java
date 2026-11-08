@@ -31,7 +31,11 @@ final class LabContent {
                 passwordLab(),
                 mfaLab(),
                 socialEngineeringLab(),
-                logAnalysisLab());
+                logAnalysisLab(),
+                aiPicturesLab(),
+                aiVideoAdsLab(),
+                aiPhoneScamLab(),
+                whichPictureLab());
     }
 
     // ------------------------------------------------------------------ lab 1
@@ -642,6 +646,427 @@ final class LabContent {
                         wrong("harmless", "Harmless noise, since almost everything returned 404"))));
     }
 
+    // ------------------------------------------------------------------ lab 7
+
+    private static SeedLab aiPicturesLab() {
+        Lab lab = new Lab(
+                "Spotting AI-Generated Pictures",
+                "Look at the details of a picture and decide whether it is a real photograph or something a "
+                        + "model invented. A missing glitch does not prove a picture is real.",
+                Difficulty.BEGINNER, "Synthetic Media", "AI images", 7);
+
+        return new SeedLab(lab, List.of(
+                scenario(1, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "A picture in the group chat",
+                        "Someone forwards this picture and says it is going viral. What is the most careful reading of it?",
+                        List.of(
+                                media("Picture", "The forwarded picture.", "image", "/media/ai-birthday.jpg"),
+                                ev("Banner", "The sign says HAPPY BIRTHD4Y"),
+                                ev("Faces", "Skin is very smooth, and the faces share the same flat light"),
+                                ev("How you got it", "Forwarded, with no named photographer")),
+                        "Treat it as AI-generated. The banner is the clear tell: BIRTHD4Y uses a digit where a "
+                                + "letter belongs, which is a common leftover when a picture is invented rather "
+                                + "than taken. A viral forward is not a source. Do not treat the picture as proof "
+                                + "of where anyone was, and do not pass it on.",
+                        wrong("glitch", "It is a real photo and the camera glitched"),
+                        right("synthetic", "It is AI-generated, so do not share it or treat it as proof"),
+                        wrong("cropped", "It is a real photo that was only cropped"),
+                        wrong("share", "You cannot be sure, so share it and let other people decide")),
+
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "A marketplace listing",
+                        "You are about to buy a watch from an online listing. The seller's only photo is this one. "
+                                + "What should it tell you?",
+                        List.of(
+                                media("Picture", "The only photo in the listing.", "image", "/media/ai-watch.jpg"),
+                                ev("Watch face", "The name on the dial is not a real brand. The letters are not a normal word"),
+                                ev("Price", "Well below similar watches"),
+                                ev("Seller", "Account created yesterday, and this is their only listing")),
+                        "Do not buy from this picture. A dial covered in letters that do not spell a brand is a "
+                                + "generation leftover, and a day-old account with a single listing is the usual "
+                                + "partner to a fake product photo. Ask for a picture of the watch next to a "
+                                + "handwritten note with today's date, or walk away. A sharp image is not evidence "
+                                + "that the seller has the item.",
+                        wrong("proof", "The photo proves the seller has the watch in hand"),
+                        wrong("sharp", "A sharp photo cannot be AI, because AI photos always look worse"),
+                        right("walk", "Treat the photo as generated and do not buy from it alone"),
+                        wrong("resend", "Ask the seller to send the same photo a second time")),
+
+                scenario(3, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "The room your cousin just checked into",
+                        "This picture arrives in a chat you already have open with your cousin. They say they "
+                                + "just got to the hotel. How do you read it?",
+                        List.of(
+                                media("Picture", "The room they sent.", "image", "/media/real-hotel.jpg"),
+                                ev("Sender", "Your cousin's usual number, mid-conversation"),
+                                ev("Room", "The bed, window, robe, and painting all stay in ordinary perspective"),
+                                ev("Ask", "They do not ask for money or a code")),
+                        "This fits a real photo. The file in this question is a real hotel photograph, and a "
+                                + "tidy professional-looking room is not proof that a picture was generated. The "
+                                + "useful checks are the conversation you were already in and the fact that they "
+                                + "ask for nothing. If that same chat later asks for gift cards, the request is "
+                                + "the problem, not this picture.",
+                        wrong("casual", "A casual photo like this has to be AI"),
+                        wrong("watermark", "It is real only if a camera watermark is printed on it"),
+                        wrong("cards", "Ask them to prove it is real by sending a gift card"),
+                        right("real", "It fits a real photo from the person you are already talking to")),
+
+                scenario(4, Difficulty.ADVANCED, ScenarioType.MULTIPLE_CHOICE,
+                        "A picture of a famous singer",
+                        "An anonymous account posts this picture and says Taylor Swift was on this street last "
+                                + "night. What do you do?",
+                        List.of(
+                                media("Picture", "The picture from the anonymous account.", "image",
+                                        "/media/ai-public-figure.jpg"),
+                                ev("Sign", "The shop sign behind her reads TONIGT"),
+                                ev("Earring", "One earring is a melted silver blob instead of jewelry"),
+                                ev("Lamp", "The street lamp behind her bends in a wave"),
+                                ev("Spread", "Only this anonymous account is carrying it")),
+                        "Treat it as synthetic and do not share it. A familiar face is the easiest part of a "
+                                + "picture to fake. The tells are around it: TONIGT is not a word, the earring has "
+                                + "melted into a blob, and the lamp bends in a way a real pole does not. A claim "
+                                + "that no established newsroom is carrying is a second warning. Sharing it so "
+                                + "people can decide is how the fake spreads. Look for the same claim from a source "
+                                + "you already trust before you believe it.",
+                        wrong("share", "Share it so people can make up their own minds"),
+                        wrong("face", "It must be real, because the face looks familiar"),
+                        right("hold", "Likely synthetic. Do not share it or treat it as evidence"),
+                        wrong("check", "It is real if the account has a verification badge")),
+
+                scenario(5, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "A clean headshot",
+                        "A stranger you met online uses this picture and wants to meet. You cannot see an obvious "
+                                + "error in it. What matters?",
+                        List.of(
+                                media("Picture", "The profile picture.", "image", "/media/ai-headshot.jpg"),
+                                ev("Context", "A person you have never met, asking to meet in person"),
+                                ev("Search", "The same face appears on dozens of unrelated profiles"),
+                                ev("Glitches", "None that you can see")),
+                        "No visible glitch does not make a person real. Generators keep getting cleaner, so the "
+                                + "absence of a sixth finger is no longer proof. The reused face is the warning: "
+                                + "the same headshot on many unrelated profiles is a stolen or generated identity. "
+                                + "Do not meet, send money, or share personal details on the strength of a clean "
+                                + "photo. A reverse image search is worth doing before you trust any new profile.",
+                        wrong("clean", "No glitches means this person is who they say they are"),
+                        wrong("famous", "A reverse image search only works for famous people"),
+                        wrong("meet", "Meet them, because the photo looks professional"),
+                        right("reused", "A clean picture can still be fake. The reused face is the warning"))));
+    }
+
+    // ------------------------------------------------------------------ lab 8
+
+    private static SeedLab aiVideoAdsLab() {
+        Lab lab = new Lab(
+                "Spotting AI Videos and Ads",
+                "Watch a clip and decide what it is trying to make you believe or give away. A familiar face "
+                        + "can carry a false story, and the link under it is often there to collect private data.",
+                Difficulty.INTERMEDIATE, "Synthetic Media", "AI video", 8);
+
+        return new SeedLab(lab, List.of(
+                scenario(1, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "A miracle product commercial",
+                        "Watch this ad. It promises a product that fixes a problem overnight. What is going on?",
+                        List.of(
+                                media("Clip", "The commercial. Press play and watch the hand on the bottle.", "video",
+                                        "/media/ai-ad.mp4"),
+                                ev("Product", "A plain bottle, with no brand you can look up"),
+                                ev("Offer", "The post says only 50 are left"),
+                                ev("Link", "It does not go to a brand site you already know")),
+                        "Do not buy from this clip. It was generated for this lesson, which is why it is worth "
+                                + "pausing: look at how the hand meets the bottle, and notice that the product has "
+                                + "no name you can check. The countdown and the unfamiliar link are the sales trap. "
+                                + "A person who looks confident, or a video that has comments, does not make a "
+                                + "product real.",
+                        wrong("buy", "Buy it, because the discount is about to end"),
+                        wrong("doctor", "It is a real commercial, because the speaker looks like a doctor"),
+                        right("synthetic", "It is a synthetic ad. Do not buy or trust the demo"),
+                        wrong("comments", "It is real if the video has a play count and comments")),
+
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "The shop on your street",
+                        "Watch this clip. A post says the hardware shop on your street is having a Saturday sale, "
+                                + "and this video is the only place that sale appears.",
+                        List.of(
+                                media("Clip", "Press play. An ordinary aisle can still be generated.", "video",
+                                        "/media/ai-hardware-shop.mp4"),
+                                ev("Hand", "Watch the hand resting on the shelf of paint cans"),
+                                ev("Offer", "Nothing in the real shop window mentions this sale"),
+                                ev("Link", "The post wants you to pay by card through a link, not at the counter")),
+                        "This clip was generated for the lesson. A normal-looking aisle is the trick: generated "
+                                + "shop videos do not have to look strange at first glance. Pause it and watch the "
+                                + "hand on the shelf. The sale exists only in the video, and the link wants your "
+                                + "card details. If you care about a real sale, walk into the shop. Do not pay "
+                                + "through the video. Deciding that every shop video is fake would make you ignore "
+                                + "a real one, so the check is whether the offer exists outside the clip.",
+                        wrong("real", "It is a real ad, because the shop looks ordinary"),
+                        right("check", "The clip is generated. Confirm any sale in person, and do not pay through the link"),
+                        wrong("ignore", "Ignore it, because every shop video is fake"),
+                        wrong("buy", "Pay through the link so you do not miss the sale")),
+
+                scenario(3, Difficulty.ADVANCED, ScenarioType.MULTIPLE_CHOICE,
+                        "A clip of the president",
+                        "Watch this clip. The post says the president just ordered every household to confirm "
+                                + "their identity today or their benefits will stop. What do you do?",
+                        List.of(
+                                media("Clip", "Press play. A familiar face is not proof the words are real.", "video",
+                                        "/media/ai-president.mp4"),
+                                ev("Caption", "He just said it. Share this before they take it down."),
+                                ev("Link", "A site you have never used, asking for your Social Security number and a photo of your ID"),
+                                ev("Coverage", "No newsroom you already follow is reporting this announcement")),
+                        "Do not share it, and do not enter anything. This is the usual pair: a deepfake makes a "
+                                + "false announcement feel official, and the link is there to collect private data. "
+                                + "Pause the clip and watch the mouth, the eyes, and the edges of the face, but a "
+                                + "clean moment is not proof. A familiar face is the easy part to fake. The proof "
+                                + "you need is the same claim from a newsroom you already trust. A real agency does "
+                                + "not collect an identity document through a video link. Sharing it first is how "
+                                + "the false story spreads.",
+                        wrong("share", "Share it so people can protect their benefits"),
+                        wrong("enter", "Enter the details, because that is the president at the podium"),
+                        right("check", "Do not share or enter data. Check a news source you already trust"),
+                        wrong("seal", "It is real if the flags and the seal look right")),
+
+                scenario(4, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "Judge Judy says you won",
+                        "Watch this clip. It is presented as Judge Judy telling you to claim a settlement before "
+                                + "tonight.",
+                        List.of(
+                                media("Clip", "Press play. Recognizing the person is not the same as recognizing the offer.",
+                                        "video", "/media/ai-judge-judy-2.mp4"),
+                                ev("Offer", "You have been awarded money, and it expires tonight"),
+                                ev("Form", "The link asks for your full name, Social Security number, and bank login"),
+                                ev("Check", "The real program's own site says nothing about this settlement")),
+                        "Close it and do not fill in the form. A deepfake of a trusted face is used here as a "
+                                + "lure: the prize creates hurry, and the form takes the data a scammer can reuse "
+                                + "for identity theft. The same pattern shows up with other celebrities and with "
+                                + "fake officials. A real court or television show does not ask for a bank login "
+                                + "in a social-media video. Look the program up yourself from a site you already "
+                                + "know. Giving even part of that form, such as the Social Security number alone, "
+                                + "is already too much.",
+                        wrong("fill", "Fill in the form so the money is not lost"),
+                        wrong("face", "It is real, because you recognize her"),
+                        wrong("partial", "Skip the bank login, but send the Social Security number"),
+                        right("close", "Close it. A famous face plus a data form is the scam")),
+
+                scenario(5, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "A pan that wipes clean",
+                        "Watch this clip. The post says one wipe leaves the pan spotless, and every reply is a "
+                                + "link to buy it.",
+                        List.of(
+                                media("Clip", "Press play and watch the hand and the sponge.", "video",
+                                        "/media/ai-pan-demo.mp4"),
+                                ev("Hand", "The fingers look unusually smooth, and the wipe is too even"),
+                                ev("Channel", "New, and every video is the same kind of perfect demo"),
+                                ev("Reply", "The creator answers with a shop link and asks for card details in the chat")),
+                        "The clip was generated for this lesson. A video of a spotless pan is not the pan. Pause "
+                                + "it and look at the hand: skin that is too smooth and a wipe that is too even are "
+                                + "the usual leftovers of a generated demo. The shop link is the point of the "
+                                + "video. Do not pay, and do not send card details to the chat. A generated picture "
+                                + "of a result is not the result.",
+                        wrong("works", "The product works, because you watched it happen"),
+                        wrong("hd", "It is real if the video is in high definition"),
+                        right("fake", "The demo is synthetic. Do not buy from it"),
+                        wrong("card", "Buy one, and send card details in the chat to test the claim"))));
+    }
+
+    // ------------------------------------------------------------------ lab 9
+
+    private static SeedLab aiPhoneScamLab() {
+        Lab lab = new Lab(
+                "AI Voice and Phone Scams",
+                "Decide what to do when a call sounds like someone you trust. A convincing voice is not proof "
+                        + "of who is calling, and a bot does not need to sound clumsy to be a scam.",
+                Difficulty.INTERMEDIATE, "Synthetic Media", "AI voice scams", 9);
+
+        return new SeedLab(lab, List.of(
+                scenario(1, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
+                        "A grandchild in trouble",
+                        "Your phone rings. Listen to the call. The voice is asking for help after a crash.",
+                        List.of(
+                                media("Call", "A computer voice made for this lesson. It is not a recording of a real person.",
+                                        "audio", "/media/ai-family.wav"),
+                                ev("Story", "A crash, and please do not tell anyone"),
+                                ev("Payment", "Gift cards, and stay on the line to read the codes"),
+                                ev("What you have", "His real number is already saved in your phone")),
+                        "Hang up and call him on the number you already saved. This clip uses a computer voice "
+                                + "so the script is easy to hear. A real voice clone can sound much closer to "
+                                + "someone you know, and the request would be the same: distress, secrecy, and a "
+                                + "payment that cannot be reversed. The voice is not the proof. A real relative "
+                                + "can survive you calling them back.",
+                        wrong("cards", "Buy the gift cards, because he sounds frightened"),
+                        right("callback", "Hang up and call him on the number already saved in your phone"),
+                        wrong("stay", "Stay on the line so the caller does not get angry"),
+                        wrong("nickname", "It is safe if they use a family nickname")),
+
+                scenario(2, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
+                        "The bank knows your name",
+                        "Listen to this call. Caller ID shows your bank's name, and a text with a code arrives "
+                                + "while you are talking.",
+                        List.of(
+                                media("Call", "A computer voice made for this lesson. It is not your bank.",
+                                        "audio", "/media/ai-bank.wav"),
+                                ev("Caller ID", "Your bank's name"),
+                                ev("Request", "Read out the code from the text, to stop a fraud"),
+                                ev("Callback", "They say you must not hang up")),
+                        "Hang up without reading the code, then call the number printed on your card. Caller ID "
+                                + "can be faked, and a voice that sounds professional can be generated. The request "
+                                + "is the proof: a real bank will never ask you to read a one-time code back to "
+                                + "them, because that code is what moves money or resets the account. Refusing to "
+                                + "let you call back is there to stop you from reaching the real bank. Giving even "
+                                + "part of the code still helps the caller.",
+                        wrong("read", "Read the code, because they are trying to protect you"),
+                        wrong("id", "Trust the call, because caller ID shows the bank"),
+                        right("hangup", "Hang up, and call the number printed on your card"),
+                        wrong("partial", "Read only the first three digits of the code")),
+
+                scenario(3, Difficulty.BEGINNER, ScenarioType.POLICY_DECISION,
+                        "Press 1",
+                        "Listen to this call. It says your car warranty is about to expire and tells you to press 1.",
+                        List.of(
+                                media("Call", "The same sentence plays again if you ask a question. This clip is a computer voice.",
+                                        "audio", "/media/ai-warranty.wav"),
+                                ev("Your question", "You ask for the registration number and the script starts over"),
+                                ev("Instruction", "Press 1, or you will be charged"),
+                                ev("You", "You did not ask anyone to call you about a warranty")),
+                        "Hang up and do not press 1. A caller who repeats the same script and cannot answer a "
+                                + "simple question is a recording or a bot, even when a later call sounds more "
+                                + "human than this lesson clip. Pressing 1 connects you to the person running the "
+                                + "scam, and the threat of a charge is the hook. You do not owe a warranty company "
+                                + "you never hired. If you are unsure about a real policy, call the insurer using "
+                                + "the number on your own paperwork.",
+                        wrong("press", "Press 1 so you can sort it out"),
+                        wrong("refund", "Press 1 and give your card number so they can refund you"),
+                        right("hangup", "Hang up. Do not press 1"),
+                        wrong("wait", "Stay silent until a person comes on the line")),
+
+                scenario(4, Difficulty.ADVANCED, ScenarioType.POLICY_DECISION,
+                        "Your manager's voice",
+                        "A call sounds like your manager, including their accent. They want you to buy gift "
+                                + "cards for a client and send the codes now, because they are in a meeting.",
+                        List.of(
+                                ev("Voice", "Sounds like your manager, accent included"),
+                                ev("Request", "Buy eight gift cards and read the codes out now"),
+                                ev("Channel", "They will not switch to your usual work chat"),
+                                ev("Detail", "They will not say which client, and they talk over the question")),
+                        "Do not send anything. Call or message your manager on the work contact you already "
+                                + "use. Matching an accent is exactly what a voice clone is for, so a second "
+                                + "listening does not make the call safer. Gift card codes are the same "
+                                + "irreversible payment as in an email scam, and refusing to move to a channel "
+                                + "you control is the tell that the voice needs you to stay inside this call. A "
+                                + "real manager can wait while you confirm.",
+                        wrong("send", "Send the codes, because the voice is unmistakably theirs"),
+                        wrong("repay", "Send them if they promise to repay you tonight"),
+                        wrong("repeat", "Ask them to repeat it, and obey if the voice still matches"),
+                        right("confirm", "Do not send anything. Confirm on the work contact you already use")),
+
+                scenario(5, Difficulty.INTERMEDIATE, ScenarioType.POLICY_DECISION,
+                        "The clinic calls back",
+                        "Ten minutes ago you phoned your clinic, from the number on your appointment card, "
+                                + "and asked them to call you back. Now the phone rings.",
+                        List.of(
+                                ev("History", "You asked for this call, minutes ago"),
+                                ev("Caller ID", "The same clinic number you just dialled"),
+                                ev("Purpose", "Confirm the appointment time you already booked"),
+                                ev("They do not ask", "For payment, a code, or your card number")),
+                        "This fits a real callback. You started it, the number matches the one you dialled, "
+                                + "and nobody is asking for money or a code. A cloned voice is a reason to be "
+                                + "careful about unexpected demands, not a reason to refuse every call you "
+                                + "requested. The scam pattern is urgency plus a payment or a secret. This call "
+                                + "has neither. If the caller changed the subject and asked for a card number, "
+                                + "that would be the moment to hang up and redial the clinic yourself.",
+                        wrong("always", "Hang up, because you should never trust a phone call"),
+                        wrong("machine", "It is a scam, because a machine could copy the receptionist's voice"),
+                        wrong("card", "Give your card number to hold the appointment"),
+                        right("real", "This fits a real callback. There is no payment and no code"))));
+    }
+
+    // ------------------------------------------------------------------ lab 10
+
+    private static SeedLab whichPictureLab() {
+        Lab lab = new Lab(
+                "Which Picture Was Generated?",
+                "Two pictures sit side by side. Decide which one a model invented. A tidy picture is not proof "
+                        + "it came from a camera.",
+                Difficulty.BEGINNER, "Synthetic Media", "Comparing pictures", 10);
+
+        return new SeedLab(lab, List.of(
+                scenario(1, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "Two hotel rooms",
+                        "You are shown two pictures of a hotel room. Which picture is AI-generated?",
+                        List.of(
+                                media("Image A", "The first room.", "image", "/media/picture-room-a.jpg"),
+                                media("Image B", "The second room.", "image", "/media/picture-room-b.jpg")),
+                        "Image B is the generated one. The card on the wood wall reads B1RTHD4Y: a digit 1 stands "
+                                + "where a letter I belongs, and a digit 4 stands where a letter A belongs. The hand "
+                                + "on the bed has five ordinary fingers, so counting fingers misses the tell. Image A "
+                                + "is a hotel photograph from Unsplash. A tidy room can still be generated, so the "
+                                + "comparison is the exercise: read the small text in both pictures.",
+                        wrong("a", "Image A is the generated one"),
+                        right("b", "Image B is the generated one"),
+                        wrong("both", "Both pictures are generated"),
+                        wrong("neither", "Neither picture is generated")),
+
+                scenario(2, Difficulty.BEGINNER, ScenarioType.MULTIPLE_CHOICE,
+                        "Two gatherings",
+                        "Two pictures from a gathering. Which picture is AI-generated?",
+                        List.of(
+                                media("Image A", "The first gathering.", "image", "/media/picture-gathering-a.jpg"),
+                                media("Image B", "The second gathering.", "image", "/media/picture-gathering-b.jpg")),
+                        "Image A is the generated one. The banner reads HAPPY BIRTHD4Y, with a digit 4 where the "
+                                + "letter A belongs. Image B is a photograph from Unsplash of people holding glasses, "
+                                + "and the hands and stems stay ordinary. A sharp group picture can still be generated. "
+                                + "Compare the writing. A polished party is not the proof.",
+                        right("a", "Image A is the generated one"),
+                        wrong("b", "Image B is the generated one"),
+                        wrong("both", "Both pictures are generated"),
+                        wrong("neither", "Neither picture is generated")),
+
+                scenario(3, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "Two watches",
+                        "Two pictures of a watch. Which picture is AI-generated?",
+                        List.of(
+                                media("Image A", "The first watch.", "image", "/media/picture-watch-a.jpg"),
+                                media("Image B", "The second watch.", "image", "/media/picture-watch-b.jpg")),
+                        "Image B is the generated one. The letters across its dial are not a word, and some of them "
+                                + "are written backwards. Image A is a photograph from Unsplash. Its dial uses plain "
+                                + "tick marks, and the hand holding it has an ordinary thumb and fingers. A clean "
+                                + "product picture can still be generated, so compare the two dials.",
+                        wrong("a", "Image A is the generated one"),
+                        wrong("neither", "Neither picture is generated"),
+                        right("b", "Image B is the generated one"),
+                        wrong("both", "Both pictures are generated")),
+
+                scenario(4, Difficulty.INTERMEDIATE, ScenarioType.MULTIPLE_CHOICE,
+                        "Two portraits",
+                        "Two portraits. Which picture is AI-generated?",
+                        List.of(
+                                media("Image A", "The first portrait.", "image", "/media/picture-portrait-a.jpg"),
+                                media("Image B", "The second portrait.", "image", "/media/picture-portrait-b.jpg")),
+                        "Image A is the generated one. Beside Image B, its skin is one even tone: the pores, smile "
+                                + "lines, and stray hairs on Image B are smoothed away. Image B is a studio photograph "
+                                + "from Unsplash. That evenness is the tell when the two sit together. A portrait with "
+                                + "no broken fingers can still be generated, so the comparison itself is the exercise.",
+                        wrong("both", "Both pictures are generated"),
+                        wrong("b", "Image B is the generated one"),
+                        wrong("neither", "Neither picture is generated"),
+                        right("a", "Image A is the generated one")),
+
+                scenario(5, Difficulty.ADVANCED, ScenarioType.MULTIPLE_CHOICE,
+                        "Two city nights",
+                        "Two pictures of a city at night. Which picture is AI-generated?",
+                        List.of(
+                                media("Image A", "The first street.", "image", "/media/picture-street-a.jpg"),
+                                media("Image B", "The second street.", "image", "/media/picture-street-b.jpg")),
+                        "Image B is the generated one. The shop sign reads TONIGT, which is not a word. One earring "
+                                + "has melted into a silver blob, and the street lamp bends in a wave. Image A is a "
+                                + "night street photograph from Unsplash: the bus carries an ordinary route name, and "
+                                + "the lamp posts stay straight. A familiar face is the easy part to invent. A clean "
+                                + "face can still be generated, so compare the sign, the jewelry, and the lamp.",
+                        wrong("neither", "Neither picture is generated"),
+                        wrong("a", "Image A is the generated one"),
+                        right("b", "Image B is the generated one"),
+                        wrong("both", "Both pictures are generated"))));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static Scenario scenario(int order, Difficulty difficulty, ScenarioType type, String title,
@@ -661,6 +1086,13 @@ final class LabContent {
 
     private static EvidenceItem ev(String label, String value) {
         return new EvidenceItem(label, value);
+    }
+
+    private static EvidenceItem media(String label, String value, String kind, String src) {
+        EvidenceItem item = new EvidenceItem(label, value);
+        item.setMediaKind(kind);
+        item.setMediaSrc(src);
+        return item;
     }
 
     private static AnswerOption right(String id, String text) {

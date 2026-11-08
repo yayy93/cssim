@@ -389,15 +389,7 @@
     $('#scenario-title').textContent = scenario.title;
     $('#scenario-text').textContent = scenario.scenarioText;
 
-    const evidence = $('#scenario-evidence');
-    evidence.replaceChildren();
-    evidence.hidden = !scenario.evidence.length;
-    scenario.evidence.forEach((item) => {
-      evidence.appendChild(el('div', { className: 'evidence-row' }, [
-        el('div', { className: 'evidence-label', text: item.label }),
-        el('div', { className: 'evidence-value', text: item.value }),
-      ]));
-    });
+    renderEvidence($('#scenario-evidence'), scenario.evidence);
 
     const options = $('#scenario-options');
     options.className = 'options';
@@ -416,6 +408,7 @@
     $('#answer-form').hidden = false;
     $('#submit-answer').hidden = false;
     $('#submit-answer').disabled = false;
+    $('#scenario-title').scrollIntoView({ block: 'start' });
   }
 
   function bindRunner() {
@@ -924,12 +917,24 @@
     form.appendChild(el('h3', { text: 'Evidence' }));
     const evidenceBox = el('div');
     form.appendChild(evidenceBox);
-    const addEvidence = (item = { label: '', value: '' }) => {
+    const addEvidence = (item = { label: '', value: '', mediaKind: '', mediaSrc: '' }) => {
       const remove = el('button', { className: 'btn btn-small btn-danger', text: 'x', attrs: { type: 'button' } });
-      const rowNode = el('div', { className: 'editor-row' }, [
-        el('input', { attrs: { placeholder: 'Label', value: item.label, 'data-evidence-label': true } }),
-        el('input', { attrs: { placeholder: 'Value', value: item.value, 'data-evidence-value': true } }),
-        remove,
+      const kind = el('select', { attrs: { 'data-evidence-kind': true } });
+      [['', 'No file'], ['image', 'Picture'], ['video', 'Video'], ['audio', 'Audio']].forEach(([id, text]) => {
+        const option = el('option', { text, attrs: { value: id } });
+        if ((item.mediaKind || '') === id) option.selected = true;
+        kind.appendChild(option);
+      });
+      const rowNode = el('div', { className: 'editor-block' }, [
+        el('div', { className: 'editor-row' }, [
+          el('input', { attrs: { placeholder: 'Label', value: item.label || '', 'data-evidence-label': true } }),
+          el('input', { attrs: { placeholder: 'Value', value: item.value || '', 'data-evidence-value': true } }),
+          remove,
+        ]),
+        el('div', { className: 'editor-row' }, [
+          kind,
+          el('input', { attrs: { placeholder: '/media/file.jpg', value: item.mediaSrc || '', 'data-evidence-src': true } }),
+        ]),
       ]);
       remove.addEventListener('click', () => rowNode.remove());
       evidenceBox.appendChild(rowNode);
@@ -973,10 +978,12 @@
       event.preventDefault();
       const data = Object.fromEntries(new FormData(form));
 
-      const evidence = Array.from(evidenceBox.querySelectorAll('.editor-row')).map((rowNode) => ({
+      const evidence = Array.from(evidenceBox.querySelectorAll('.editor-block')).map((rowNode) => ({
         label: rowNode.querySelector('[data-evidence-label]').value.trim(),
         value: rowNode.querySelector('[data-evidence-value]').value.trim(),
-      })).filter((item) => item.label || item.value);
+        mediaKind: rowNode.querySelector('[data-evidence-kind]').value,
+        mediaSrc: rowNode.querySelector('[data-evidence-src]').value.trim(),
+      })).filter((item) => item.label || item.value || item.mediaSrc);
 
       const options = Array.from(optionsBox.querySelectorAll('[data-option-row]')).map((rowNode) => ({
         text: rowNode.querySelector('[data-option-text]').value.trim(),

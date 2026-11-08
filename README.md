@@ -54,7 +54,7 @@ mvnw.cmd spring-boot:run
 
 Then open <http://localhost:8001>.
 
-On the first run against an empty database the application seeds six labs (30 scenarios)
+On the first run against an empty database the application seeds ten labs (50 scenarios)
 and two demo accounts:
 
 | Account | Password | Role |
@@ -112,6 +112,10 @@ buttons and answer options are at least 48px tall, and wording stays plain.
 | 4 | Multi-Factor Authentication Decisions | Intermediate | MFA fatigue, factor strength, code-phishing calls, SIM swapping |
 | 5 | Social Engineering Awareness | Intermediate | Tailgating, vishing, dropped USB drives, pretexting |
 | 6 | Security Log Analysis | Advanced | Brute force, SQL injection, impossible travel, C2 beaconing, recon |
+| 7 | Spotting AI-Generated Pictures | Beginner | Hands, warped text, reused faces. Includes real photos, so "always AI" scores badly |
+| 8 | Spotting AI Videos and Ads | Intermediate | Synthetic ads, a presidential deepfake used to spread a false rule, a Judge Judy deepfake that asks for private data |
+| 9 | AI Voice and Phone Scams | Intermediate | Cloned family or boss calls, fake bank calls, warranty bots, and a real callback |
+| 10 | Which Picture Was Generated? | Beginner | Two pictures side by side. Warped text, a nonsense dial, too-even skin. The generated picture is not always on the same side |
 
 Administrators can add, edit, and delete labs and scenarios from the **Manage labs** screen
 or the admin API, with no redeploy.
