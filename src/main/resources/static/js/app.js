@@ -12,6 +12,7 @@
     scenarios: [],
     index: 0,
     answered: false,
+    offerResults: false,
     adminLabId: null,
     simAvailable: false,
   };
@@ -377,6 +378,7 @@
   function renderScenario() {
     const scenario = state.scenarios[state.index];
     state.answered = false;
+    state.offerResults = false;
     $('#lab-intro').hidden = true;
     $('#scenario-card').hidden = false;
     $('#scenario-count').textContent = `Question ${state.index + 1} of ${state.scenarios.length}`;
@@ -436,8 +438,13 @@
     });
 
     $('#next-scenario').addEventListener('click', async () => {
-      if (state.index + 1 >= state.scenarios.length) {
+      // Open results only after every question currently in the lesson has an answer.
+      // The last card of a shorter list saved at the start must not finish the lesson.
+      if (state.offerResults) {
         await finishLab();
+        return;
+      }
+      if (state.index + 1 >= state.scenarios.length) {
         return;
       }
       state.index += 1;
@@ -460,7 +467,11 @@
     state.answered = true;
     state.attempt.score = feedback.runningScore;
     $('#lab-score').textContent = feedback.runningScore;
-    $('#lab-progress').style.width = `${(feedback.answeredCount / feedback.totalScenarios) * 100}%`;
+    // The live lesson is the denominator. feedback.totalScenarios is the attempt's snapshot
+    // and stays short after a lab gains questions, which used to fill this bar early.
+    const total = state.scenarios.length || feedback.totalScenarios || 1;
+    const answered = Math.min(feedback.answeredCount, total);
+    $('#lab-progress').style.width = `${(answered / total) * 100}%`;
 
     const options = $('#scenario-options');
     options.classList.add('is-locked');
@@ -484,9 +495,12 @@
       streak: state.streak,
     });
 
-    $('#next-scenario').textContent = feedback.answeredCount >= feedback.totalScenarios
-      ? 'See my results'
-      : 'Next question';
+    // "See my results" only once every question currently in the lab has an answer.
+    // Comparing against feedback.totalScenarios showed the button as soon as an older,
+    // shorter attempt was full — question 5 of a lesson that now has 7 or 10.
+    const lessonLength = state.scenarios.length;
+    state.offerResults = lessonLength > 0 && feedback.answeredCount >= lessonLength;
+    $('#next-scenario').textContent = state.offerResults ? 'See my results' : 'Next question';
     $('#submit-answer').hidden = true;
     $('#feedback').hidden = false;
     $('#feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

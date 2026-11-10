@@ -27,13 +27,33 @@ import com.cssim.repository.UserRepository;
 /**
  * Loads the starter labs and demo accounts the first time the application runs against an
  * empty database. On later starts it inserts catalogue labs whose titles are not stored
- * yet. It never overwrites existing data, so an administrator's edits survive a restart.
+ * yet. Existing labs are left alone, so an administrator's edits survive a restart, except
+ * for a few narrow migrations: the picture lesson's scenarios are replaced with the merged
+ * catalogue list and the retired "Which Picture Was Generated?" lab is removed, the phone
+ * lesson gains catalogue scenarios whose titles are not stored yet, and the video lesson's
+ * Judge Judy question records that its file is not confirmed footage of her.
  */
 @Component
 @Profile("!test")
 public class DataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
+
+    private static final String PICTURE_LAB_TITLE = "Spotting AI-Generated Pictures";
+
+    private static final String RETIRED_PICTURE_LAB_TITLE = "Which Picture Was Generated?";
+
+    private static final String PHONE_LAB_TITLE = "AI Voice and Phone Scams";
+
+    /** Description stored before the two text-bot questions were added to the phone lesson. */
+    private static final String PREVIOUS_PHONE_DESCRIPTION =
+            "Decide what to do when a call sounds like someone you trust. A convincing voice is not proof "
+                    + "of who is calling, and a bot does not need to sound clumsy to be a scam.";
+
+    /** Description stored before the single-picture and side-by-side questions were one lesson. */
+    private static final String PREVIOUS_PICTURE_DESCRIPTION =
+            "Look at the details of a picture and decide whether it is a real photograph or something a "
+                    + "model invented. A missing glitch does not prove a picture is real.";
 
     private final UserRepository userRepository;
 
@@ -61,9 +81,179 @@ public class DataSeeder implements CommandLineRunner {
         }
         seedUsers();
         seedLabs();
+        mergePictureLesson();
         backfillTopicsAndDifficulty();
         backfillMedia();
         replaceMediaSrc("/media/ai-judge-judy.mp4", "/media/ai-judge-judy-2.mp4");
+        clarifyJudgeJudyFootage();
+        appendPhoneScenarios();
+    }
+
+    /**
+     * Replaces the picture lesson with the merged catalogue questions, and deletes the
+     * retired side-by-side lab if it is still stored.
+     *
+     * <p>{@link #seedLabs()} inserts a lab only when its title is missing, and
+     * {@link #backfillMedia()} only fills a scenario that has no media yet. Neither can
+     * turn the stored five-question picture lab into the ten-question list, or remove
+     * "Which Picture Was Generated?". This does only those two things, matched by exact
+     * title. Every other lab is left untouched. Once the picture lab already holds the
+     * merged questions, later starts do not rewrite it, so an edit made after the merge
+     * survives.
+     */
+    private void mergePictureLesson() {
+        LabContent.all().stream()
+                .filter(seed -> PICTURE_LAB_TITLE.equals(seed.lab().getTitle()))
+                .findFirst()
+                .ifPresent(this::replacePictureScenariosIfNeeded);
+
+        List<Lab> retired = labRepository.findAll().stream()
+                .filter(lab -> RETIRED_PICTURE_LAB_TITLE.equals(lab.getTitle()))
+                .toList();
+        if (retired.isEmpty()) {
+            log.info("Lab \"{}\" is already absent", RETIRED_PICTURE_LAB_TITLE);
+            return;
+        }
+        for (Lab lab : retired) {
+            scenarioRepository.deleteByLabId(lab.getId());
+            labRepository.delete(lab);
+            log.info("Removed lab \"{}\"", lab.getTitle());
+        }
+    }
+
+    private void replacePictureScenariosIfNeeded(SeedLab seed) {
+        List<Lab> storedLabs = labRepository.findAll().stream()
+                .filter(lab -> PICTURE_LAB_TITLE.equals(lab.getTitle()))
+                .toList();
+        if (storedLabs.isEmpty()) {
+            log.info("Lab \"{}\" is not stored yet", PICTURE_LAB_TITLE);
+            return;
+        }
+
+        for (Lab lab : storedLabs) {
+            List<Scenario> stored = scenarioRepository.findByLabIdOrderByOrderIndexAsc(lab.getId());
+            if (sameQuestionList(stored, seed.scenarios())) {
+                if (PREVIOUS_PICTURE_DESCRIPTION.equals(lab.getDescription())) {
+                    lab.setDescription(seed.lab().getDescription());
+                    labRepository.save(lab);
+                    log.info("Updated description on picture lab \"{}\"", PICTURE_LAB_TITLE);
+                }
+                log.info("Picture lab \"{}\" already has the merged {}-question list",
+                        PICTURE_LAB_TITLE, seed.scenarios().size());
+                continue;
+            }
+
+            if (!seed.lab().getDescription().equals(lab.getDescription())) {
+                lab.setDescription(seed.lab().getDescription());
+                labRepository.save(lab);
+            }
+            scenarioRepository.deleteByLabId(lab.getId());
+            List<Scenario> replacements = new ArrayList<>();
+            for (Scenario authored : seed.scenarios()) {
+                replacements.add(copyScenario(authored, lab.getId()));
+            }
+            scenarioRepository.saveAll(replacements);
+            log.info("Updated picture lab \"{}\": replaced {} scenarios with the merged {}-question list",
+                    PICTURE_LAB_TITLE, stored.size(), replacements.size());
+        }
+    }
+
+    private boolean sameQuestionList(List<Scenario> stored, List<Scenario> authored) {
+        if (stored.size() != authored.size()) {
+            return false;
+        }
+        for (int i = 0; i < stored.size(); i++) {
+            Scenario left = stored.get(i);
+            Scenario right = authored.get(i);
+            if (left.getOrderIndex() != right.getOrderIndex() || !left.getTitle().equals(right.getTitle())) {
+                return false;
+            }
+            if (!mediaSrcs(left).equals(mediaSrcs(right))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private List<String> mediaSrcs(Scenario scenario) {
+        if (scenario.getEvidence() == null) {
+            return List.of();
+        }
+        return scenario.getEvidence().stream()
+                .map(item -> item.getMediaSrc() == null ? "" : item.getMediaSrc())
+                .toList();
+    }
+
+    private Scenario copyScenario(Scenario source, String labId) {
+        Scenario copy = new Scenario();
+        copy.setLabId(labId);
+        copy.setOrderIndex(source.getOrderIndex());
+        copy.setDifficulty(source.getDifficulty());
+        copy.setType(source.getType());
+        copy.setTitle(source.getTitle());
+        copy.setScenarioText(source.getScenarioText());
+        copy.setExplanation(source.getExplanation());
+        copy.setPoints(source.getPoints());
+        List<EvidenceItem> evidence = source.getEvidence() == null ? List.of() : source.getEvidence();
+        copy.setEvidence(evidence.stream().map(this::copyEvidence).toList());
+        List<AnswerOption> options = source.getOptions() == null ? List.of() : source.getOptions();
+        copy.setOptions(options.stream()
+                .map(option -> new AnswerOption(option.getId(), option.getText(), option.isCorrect()))
+                .toList());
+        return copy;
+    }
+
+    /**
+     * Appends phone-lesson scenarios that are in the catalogue but not stored yet.
+     *
+     * <p>{@link #seedLabs()} inserts a lab only when its title is missing, so it cannot add
+     * questions to "AI Voice and Phone Scams" once that lab exists. This matches that lab by
+     * exact title and adds a catalogue scenario only when its title is absent. Stored phone
+     * scenarios are not deleted or rewritten, including ones that already have media. The
+     * description is replaced only while it is still the wording from before the text bots.
+     */
+    private void appendPhoneScenarios() {
+        LabContent.all().stream()
+                .filter(seed -> PHONE_LAB_TITLE.equals(seed.lab().getTitle()))
+                .findFirst()
+                .ifPresent(this::appendMissingPhoneScenarios);
+    }
+
+    private void appendMissingPhoneScenarios(SeedLab seed) {
+        List<Lab> storedLabs = labRepository.findAll().stream()
+                .filter(lab -> PHONE_LAB_TITLE.equals(lab.getTitle()))
+                .toList();
+        if (storedLabs.isEmpty()) {
+            log.info("Lab \"{}\" is not stored yet", PHONE_LAB_TITLE);
+            return;
+        }
+
+        for (Lab lab : storedLabs) {
+            if (PREVIOUS_PHONE_DESCRIPTION.equals(lab.getDescription())) {
+                lab.setDescription(seed.lab().getDescription());
+                labRepository.save(lab);
+                log.info("Updated description on phone lab \"{}\"", PHONE_LAB_TITLE);
+            }
+
+            Set<String> storedTitles = scenarioRepository.findByLabIdOrderByOrderIndexAsc(lab.getId()).stream()
+                    .map(Scenario::getTitle)
+                    .collect(Collectors.toSet());
+            List<Scenario> additions = new ArrayList<>();
+            for (Scenario authored : seed.scenarios()) {
+                if (storedTitles.contains(authored.getTitle())) {
+                    continue;
+                }
+                additions.add(copyScenario(authored, lab.getId()));
+            }
+            if (additions.isEmpty()) {
+                log.info("Phone lab \"{}\" already has the catalogue scenario titles", PHONE_LAB_TITLE);
+                continue;
+            }
+            scenarioRepository.saveAll(additions);
+            log.info("Appended {} scenarios to phone lab \"{}\": {}",
+                    additions.size(), PHONE_LAB_TITLE,
+                    additions.stream().map(Scenario::getTitle).toList());
+        }
     }
 
     /**
@@ -167,6 +357,66 @@ public class DataSeeder implements CommandLineRunner {
         if (updated > 0) {
             log.info("Attached lesson media to {} scenarios", updated);
         }
+    }
+
+    /**
+     * Records that the video lesson's settlement clip is not confirmed Judge Judy footage.
+     *
+     * <p>Runs while that question still has the older wording, or while it points at a public
+     * upload that is not her. Once the disclaimer is stored, later starts leave the question
+     * alone, including any edit made after that.
+     */
+    private void clarifyJudgeJudyFootage() {
+        LabContent.all().stream()
+                .filter(seed -> "Spotting AI Videos and Ads".equals(seed.lab().getTitle()))
+                .findFirst()
+                .ifPresent(seed -> {
+                    Scenario authored = seed.scenarios().stream()
+                            .filter(scenario -> scenario.getOrderIndex() == 4)
+                            .findFirst()
+                            .orElse(null);
+                    if (authored == null) {
+                        return;
+                    }
+                    for (Lab lab : labRepository.findAll()) {
+                        if (!"Spotting AI Videos and Ads".equals(lab.getTitle())) {
+                            continue;
+                        }
+                        for (Scenario stored : scenarioRepository.findByLabIdOrderByOrderIndexAsc(lab.getId())) {
+                            if (!needsJudgeJudyClarification(stored)) {
+                                continue;
+                            }
+                            stored.setTitle(authored.getTitle());
+                            stored.setScenarioText(authored.getScenarioText());
+                            stored.setExplanation(authored.getExplanation());
+                            stored.setEvidence(authored.getEvidence().stream().map(this::copyEvidence).toList());
+                            stored.setOptions(authored.getOptions().stream()
+                                    .map(option -> new AnswerOption(option.getId(), option.getText(), option.isCorrect()))
+                                    .toList());
+                            scenarioRepository.save(stored);
+                            log.info("Noted that the settlement clip is not confirmed Judge Judy footage");
+                        }
+                    }
+                });
+    }
+
+    private boolean needsJudgeJudyClarification(Scenario stored) {
+        if (stored.getOrderIndex() != 4) {
+            return false;
+        }
+        String explanation = stored.getExplanation() == null ? "" : stored.getExplanation();
+        if (explanation.contains("not confirmed Judge Judy footage")) {
+            return false;
+        }
+        boolean knownClip = stored.getEvidence().stream().anyMatch(item -> {
+            String src = item.getMediaSrc();
+            return "/media/ai-judge-judy-2.mp4".equals(src)
+                    || "/media/ai-judge-judy.mp4".equals(src)
+                    || "Wo_MzGbyN8M".equals(src);
+        });
+        String title = stored.getTitle() == null ? "" : stored.getTitle();
+        boolean knownTitle = title.contains("Judge Judy");
+        return knownClip || knownTitle;
     }
 
     private void replaceMediaSrc(String from, String to) {
