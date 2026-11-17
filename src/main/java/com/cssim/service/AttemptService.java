@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -24,6 +25,7 @@ import com.cssim.model.Role;
 import com.cssim.model.Scenario;
 import com.cssim.model.UserResponse;
 import com.cssim.repository.AttemptRepository;
+import com.cssim.web.dto.AttemptDto;
 import com.cssim.web.dto.AttemptResultDto;
 import com.cssim.web.dto.FeedbackDto;
 import com.cssim.web.dto.ReviewItemDto;
@@ -58,9 +60,75 @@ public class AttemptService {
             throw new BadRequestException("This lab has no scenarios yet.");
         }
 
-        return attemptRepository.findFirstByUserIdAndLabIdAndStatus(userId, labId, AttemptStatus.IN_PROGRESS)
-                .orElseGet(() -> attemptRepository.save(
-                        new Attempt(userId, lab, scoringService.maxScore(scenarios), scenarios.size())));
+        Optional<Attempt> open = attemptRepository.findFirstByUserIdAndLabIdAndStatus(
+                userId, labId, AttemptStatus.IN_PROGRESS);
+        if (open.isEmpty()) {
+            return attemptRepository.save(
+                    new Attempt(userId, lab, scoringService.maxScore(scenarios), scenarios.size()));
+        }
+
+        Attempt attempt = open.get();
+        // A lesson can gain questions after someone has already started it. Stretch the open
+        // attempt to the current list. Answers already stored stay; a finished attempt is
+        // never reopened or rewritten.
+        if (extendToCurrentLesson(attempt, scenarios)) {
+            attemptRepository.save(attempt);
+        }
+        return attempt;
+    }
+
+    /**
+     * Counts and totals for the player. In-progress attempts report the lesson as it is now,
+     * so a run that started at five questions does not offer results before the questions
+     * added later have been answered. Completed attempts keep the length they finished at.
+     */
+    public AttemptDto viewForPlay(Attempt attempt) {
+        if (attempt.getStatus() == AttemptStatus.COMPLETED) {
+            return AttemptDto.from(attempt);
+        }
+        List<Scenario> current = labService.scenariosFor(attempt.getLabId());
+        if (current.isEmpty()) {
+            return AttemptDto.from(attempt);
+        }
+        return new AttemptDto(
+                attempt.getId(),
+                attempt.getLabId(),
+                attempt.getLabTitle(),
+                attempt.getStatus(),
+                attempt.getScore(),
+                attempt.getMaxScore(),
+                current.size(),
+                countAnswered(attempt, current),
+                attempt.getStartTime(),
+                attempt.getCompletionTime());
+    }
+
+    /**
+     * Raises a stored lesson length when the lab has grown. Does nothing when the attempt is
+     * already finished, or when the current list is the same length or shorter.
+     *
+     * @return true when the stored length or points total changed
+     */
+    private boolean extendToCurrentLesson(Attempt attempt, List<Scenario> current) {
+        if (attempt.getStatus() == AttemptStatus.COMPLETED || current.size() <= attempt.getTotalScenarios()) {
+            return false;
+        }
+        attempt.setTotalScenarios(current.size());
+        attempt.setMaxScore(scoringService.maxScore(current));
+        return true;
+    }
+
+    /** How many of the lab's current scenarios already have an answer. Removed questions do not count. */
+    private int countAnswered(Attempt attempt, List<Scenario> current) {
+        if (current.isEmpty()) {
+            return attempt.getResponses().size();
+        }
+        Set<String> ids = current.stream().map(Scenario::getId).collect(Collectors.toSet());
+        return (int) attempt.getResponses().stream()
+                .map(UserResponse::getScenarioId)
+                .filter(ids::contains)
+                .distinct()
+                .count();
     }
 
     /** FR-6 through FR-9: grade one answer, store it, and hand back the feedback. */
@@ -86,17 +154,22 @@ public class AttemptService {
         attempt.setScore(scoringService.totalScore(attempt.getResponses()));
         // Move the learner before the next question is asked for.
         attempt.adjustLevel(grade.correct());
+
+        List<Scenario> current = labService.scenariosFor(attempt.getLabId());
+        extendToCurrentLesson(attempt, current);
         attemptRepository.save(attempt);
 
+        int total = current.isEmpty() ? attempt.getTotalScenarios() : current.size();
+        int answered = countAnswered(attempt, current);
         return new FeedbackDto(
                 grade.correct(),
                 grade.pointsAwarded(),
                 grade.correctOptionId(),
                 grade.explanation(),
                 attempt.getScore(),
-                attempt.getResponses().size(),
-                attempt.getTotalScenarios(),
-                attempt.getResponses().size() >= attempt.getTotalScenarios());
+                answered,
+                total,
+                total > 0 && answered >= total);
     }
 
     /**

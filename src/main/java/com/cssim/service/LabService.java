@@ -140,7 +140,7 @@ public class LabService {
         scenario.setExplanation(request.explanation());
         scenario.setPoints(request.points());
         scenario.setEvidence(request.evidence() == null ? List.of()
-                : request.evidence().stream().map(e -> new EvidenceItem(e.label(), e.value())).toList());
+                : request.evidence().stream().map(this::toEvidenceItem).toList());
 
         List<AnswerOption> options = request.options().stream()
                 .map(o -> new AnswerOption(
@@ -149,6 +149,24 @@ public class LabService {
                         o.correct()))
                 .toList();
         scenario.setOptions(options);
+    }
+
+    private EvidenceItem toEvidenceItem(com.cssim.web.dto.EvidenceDto evidence) {
+        EvidenceItem item = new EvidenceItem(evidence.label(), evidence.value());
+        String kind = evidence.mediaKind() == null ? "" : evidence.mediaKind().trim().toLowerCase();
+        String src = evidence.mediaSrc() == null ? "" : evidence.mediaSrc().trim();
+        if (kind.isEmpty() && src.isEmpty()) {
+            return item;
+        }
+        if (!kind.equals("image") && !kind.equals("video") && !kind.equals("audio")) {
+            throw new BadRequestException("Media kind must be image, video, or audio.");
+        }
+        if (!src.startsWith("/media/") || src.contains("..") || src.contains("\\") || src.contains("://")) {
+            throw new BadRequestException("Media must be a file under /media/.");
+        }
+        item.setMediaKind(kind);
+        item.setMediaSrc(src);
+        return item;
     }
 
     /** Builds a stable, readable option id from its text when the admin did not supply one. */

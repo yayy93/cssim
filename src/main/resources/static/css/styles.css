@@ -480,6 +480,23 @@ input:focus, select:focus, textarea:focus {
 .evidence-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; font-size: 1rem; }
 .evidence-label { color: var(--ink-soft); font-weight: 600; }
 .evidence-value { font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+.evidence-media {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.evidence-media img,
+.evidence-media video {
+  width: min(100%, 640px);
+  max-height: 480px;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 10px;
+  background: #111;
+}
+.evidence-media audio { width: min(100%, 640px); }
+.evidence-media .evidence-value { font-family: inherit; }
 
 .options { display: grid; gap: 14px; margin: 0 0 26px; padding: 0; border: 0; }
 
@@ -817,6 +834,7 @@ input:focus, select:focus, textarea:focus {
 
 .field { margin-bottom: 16px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.editor-block { margin-bottom: 14px; }
 .editor-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-bottom: 10px; align-items: center; }
 .option-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; margin-bottom: 10px; align-items: center; }
 

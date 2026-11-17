@@ -401,21 +401,7 @@
     $('#eq-title', view).textContent = question.title;
     $('#eq-text', view).textContent = question.scenarioText;
 
-    const evidence = $('#eq-evidence', view);
-    evidence.replaceChildren();
-    evidence.hidden = !question.evidence.length;
-    question.evidence.forEach((item) => {
-      const row = document.createElement('div');
-      row.className = 'evidence-row';
-      const label = document.createElement('div');
-      label.className = 'evidence-label';
-      label.textContent = item.label;
-      const value = document.createElement('div');
-      value.className = 'evidence-value';
-      value.textContent = item.value;
-      row.append(label, value);
-      evidence.appendChild(row);
-    });
+    renderEvidence($('#eq-evidence', view), question.evidence);
 
     const options = $('#eq-options', view);
     options.replaceChildren();

@@ -37,7 +37,7 @@ public class AttemptController {
     public ResponseEntity<AttemptDto> start(@Valid @RequestBody StartAttemptRequest request,
             @AuthenticationPrincipal AppUserPrincipal principal) {
         Attempt attempt = attemptService.start(principal.getUserId(), request.labId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(AttemptDto.from(attempt));
+        return ResponseEntity.status(HttpStatus.CREATED).body(attemptService.viewForPlay(attempt));
     }
 
     @GetMapping("/{id}")

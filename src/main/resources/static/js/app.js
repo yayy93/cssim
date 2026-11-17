@@ -12,6 +12,7 @@
     scenarios: [],
     index: 0,
     answered: false,
+    offerResults: false,
     adminLabId: null,
     simAvailable: false,
   };
@@ -379,6 +380,7 @@
   function renderScenario() {
     const scenario = state.scenarios[state.index];
     state.answered = false;
+    state.offerResults = false;
     $('#lab-intro').hidden = true;
     $('#scenario-card').hidden = false;
 
@@ -390,15 +392,7 @@
     $('#scenario-title').textContent = scenario.title;
     $('#scenario-text').textContent = scenario.scenarioText;
 
-    const evidence = $('#scenario-evidence');
-    evidence.replaceChildren();
-    evidence.hidden = !scenario.evidence.length;
-    scenario.evidence.forEach((item) => {
-      evidence.appendChild(el('div', { className: 'evidence-row' }, [
-        el('div', { className: 'evidence-label', text: item.label }),
-        el('div', { className: 'evidence-value', text: item.value }),
-      ]));
-    });
+    renderEvidence($('#scenario-evidence'), scenario.evidence);
 
     const options = $('#scenario-options');
     options.className = 'options';
@@ -417,6 +411,7 @@
     $('#answer-form').hidden = false;
     $('#submit-answer').hidden = false;
     $('#submit-answer').disabled = false;
+    $('#scenario-title').scrollIntoView({ block: 'start' });
   }
 
   function bindRunner() {
@@ -444,8 +439,13 @@
     });
 
     $('#next-scenario').addEventListener('click', async () => {
-      if (state.index + 1 >= state.scenarios.length) {
+      // Open results only after every question currently in the lesson has an answer.
+      // The last card of a shorter list saved at the start must not finish the lesson.
+      if (state.offerResults) {
         await finishLab();
+        return;
+      }
+      if (state.index + 1 >= state.scenarios.length) {
         return;
       }
       state.index += 1;
@@ -468,7 +468,11 @@
     state.answered = true;
     state.attempt.score = feedback.runningScore;
     $('#lab-score').textContent = feedback.runningScore;
-    $('#lab-progress').style.width = `${(feedback.answeredCount / feedback.totalScenarios) * 100}%`;
+    // The live lesson is the denominator. feedback.totalScenarios is the attempt's snapshot
+    // and stays short after a lab gains questions, which used to fill this bar early.
+    const total = state.scenarios.length || feedback.totalScenarios || 1;
+    const answered = Math.min(feedback.answeredCount, total);
+    $('#lab-progress').style.width = `${(answered / total) * 100}%`;
 
     const options = $('#scenario-options');
     options.classList.add('is-locked');
@@ -493,9 +497,12 @@
       streak: state.streak,
     });
 
-    $('#next-scenario').textContent = feedback.answeredCount >= feedback.totalScenarios
-      ? 'See my results'
-      : 'Next question';
+    // "See my results" only once every question currently in the lab has an answer.
+    // Comparing against feedback.totalScenarios showed the button as soon as an older,
+    // shorter attempt was full — question 5 of a lesson that now has 7 or 10.
+    const lessonLength = state.scenarios.length;
+    state.offerResults = lessonLength > 0 && feedback.answeredCount >= lessonLength;
+    $('#next-scenario').textContent = state.offerResults ? 'See my results' : 'Next question';
     $('#submit-answer').hidden = true;
     $('#feedback').hidden = false;
     $('#feedback').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -927,12 +934,24 @@
     form.appendChild(el('h3', { text: 'Evidence' }));
     const evidenceBox = el('div');
     form.appendChild(evidenceBox);
-    const addEvidence = (item = { label: '', value: '' }) => {
+    const addEvidence = (item = { label: '', value: '', mediaKind: '', mediaSrc: '' }) => {
       const remove = el('button', { className: 'btn btn-small btn-danger', text: 'x', attrs: { type: 'button' } });
-      const rowNode = el('div', { className: 'editor-row' }, [
-        el('input', { attrs: { placeholder: 'Label', value: item.label, 'data-evidence-label': true } }),
-        el('input', { attrs: { placeholder: 'Value', value: item.value, 'data-evidence-value': true } }),
-        remove,
+      const kind = el('select', { attrs: { 'data-evidence-kind': true } });
+      [['', 'No file'], ['image', 'Picture'], ['video', 'Video'], ['audio', 'Audio']].forEach(([id, text]) => {
+        const option = el('option', { text, attrs: { value: id } });
+        if ((item.mediaKind || '') === id) option.selected = true;
+        kind.appendChild(option);
+      });
+      const rowNode = el('div', { className: 'editor-block' }, [
+        el('div', { className: 'editor-row' }, [
+          el('input', { attrs: { placeholder: 'Label', value: item.label || '', 'data-evidence-label': true } }),
+          el('input', { attrs: { placeholder: 'Value', value: item.value || '', 'data-evidence-value': true } }),
+          remove,
+        ]),
+        el('div', { className: 'editor-row' }, [
+          kind,
+          el('input', { attrs: { placeholder: '/media/file.jpg', value: item.mediaSrc || '', 'data-evidence-src': true } }),
+        ]),
       ]);
       remove.addEventListener('click', () => rowNode.remove());
       evidenceBox.appendChild(rowNode);
@@ -976,10 +995,12 @@
       event.preventDefault();
       const data = Object.fromEntries(new FormData(form));
 
-      const evidence = Array.from(evidenceBox.querySelectorAll('.editor-row')).map((rowNode) => ({
+      const evidence = Array.from(evidenceBox.querySelectorAll('.editor-block')).map((rowNode) => ({
         label: rowNode.querySelector('[data-evidence-label]').value.trim(),
         value: rowNode.querySelector('[data-evidence-value]').value.trim(),
-      })).filter((item) => item.label || item.value);
+        mediaKind: rowNode.querySelector('[data-evidence-kind]').value,
+        mediaSrc: rowNode.querySelector('[data-evidence-src]').value.trim(),
+      })).filter((item) => item.label || item.value || item.mediaSrc);
 
       const options = Array.from(optionsBox.querySelectorAll('[data-option-row]')).map((rowNode) => ({
         text: rowNode.querySelector('[data-option-text]').value.trim(),

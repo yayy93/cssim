@@ -56,7 +56,7 @@ mvnw.cmd spring-boot:run
 
 Then open <http://localhost:8001>.
 
-On the first run against an empty database the application seeds six labs (30 scenarios)
+On the first run against an empty database the application seeds nine labs (52 scenarios)
 and two demo accounts:
 
 | Account | Password | Role |
@@ -69,7 +69,11 @@ admin login. Set `CSSIM_ADMIN_PASSWORD` before the first run, or leave it unset 
 run makes a random one and prints it once in the startup log (look for `one-time password`).
 The student password is a demo convenience; change it with `CSSIM_STUDENT_PASSWORD` before
 using this anywhere real. Set `cssim.seed.enabled=false` to skip seeding entirely. Seeding
-never overwrites existing data, so labs edited by an administrator survive a restart.
+inserts labs whose titles are not stored yet and does not rewrite the other labs. On
+startup it also replaces the scenarios in Spotting AI-Generated Pictures with the merged
+picture questions, removes Which Picture Was Generated? if that lab is still stored, and
+appends any missing scenarios on AI Voice and Phone Scams. It does not rewrite phone
+scenarios that already have media. Edits to every other lab survive a restart.
 
 ### Configuration
 
@@ -122,6 +126,9 @@ first. Text is Inter, starting at 17px, and wording stays plain.
 | 4 | Multi-Factor Authentication Decisions | Intermediate | MFA fatigue, factor strength, code-phishing calls, SIM swapping |
 | 5 | Social Engineering Awareness | Intermediate | Tailgating, vishing, dropped USB drives, pretexting |
 | 6 | Security Log Analysis | Advanced | Brute force, SQL injection, impossible travel, C2 beaconing, recon |
+| 7 | Spotting AI-Generated Pictures | Beginner | Ten questions, alternating one picture with a side-by-side choice. Warped text, a nonsense dial, reused faces. Includes real photos, so "always AI" scores badly |
+| 8 | Spotting AI Videos and Ads | Intermediate | Synthetic ads, a presidential deepfake used to spread a false rule, and a settlement clip that is not confirmed Judge Judy footage. The form asking for private data is the harm |
+| 9 | AI Voice and Phone Scams | Intermediate | Family, bank, warranty, and boss calls, a clinic callback, and two text bots |
 
 Administrators can add, edit, and delete labs and scenarios from the **Manage labs** screen
 or the admin API, with no redeploy.

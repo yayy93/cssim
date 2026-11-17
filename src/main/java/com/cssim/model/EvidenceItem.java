@@ -10,6 +10,12 @@ public class EvidenceItem {
 
     private String value;
 
+    /** "image", "video", or "audio" when this row plays a file. Null for text only. */
+    private String mediaKind;
+
+    /** Site path such as /media/ai-birthday.jpg. Never a remote URL. */
+    private String mediaSrc;
+
     public EvidenceItem() {
     }
 
@@ -32,5 +38,21 @@ public class EvidenceItem {
 
     public void setValue(String value) {
         this.value = value;
+    }
+
+    public String getMediaKind() {
+        return mediaKind;
+    }
+
+    public void setMediaKind(String mediaKind) {
+        this.mediaKind = mediaKind;
+    }
+
+    public String getMediaSrc() {
+        return mediaSrc;
+    }
+
+    public void setMediaSrc(String mediaSrc) {
+        this.mediaSrc = mediaSrc;
     }
 }
