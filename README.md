@@ -33,6 +33,8 @@ flow. Demo passwords are for local development only.
 
 ## Running it
 
+To put it online for free (Render + MongoDB Atlas), see [HOSTING.md](HOSTING.md).
+
 Prerequisites: a JDK (21 or newer) and a MongoDB server on `localhost:27017`. Start
 MongoDB before the app, or startup fails with a connection error.
 
@@ -60,11 +62,13 @@ and two demo accounts:
 | Account | Password | Role |
 | --- | --- | --- |
 | `student` | `Student123!` | USER |
-| `admin` | `Admin123!` | ADMIN |
+| `admin` | set by you (see below) | ADMIN |
 
-These are development conveniences. Change them before using this anywhere real, either in
-`application.properties` or with the `CSSIM_ADMIN_PASSWORD` / `CSSIM_STUDENT_PASSWORD`
-environment variables. Set `cssim.seed.enabled=false` to skip seeding entirely. Seeding
+The admin password has no built-in default, so a hosted copy never ships with a guessable
+admin login. Set `CSSIM_ADMIN_PASSWORD` before the first run, or leave it unset and the first
+run makes a random one and prints it once in the startup log (look for `one-time password`).
+The student password is a demo convenience; change it with `CSSIM_STUDENT_PASSWORD` before
+using this anywhere real. Set `cssim.seed.enabled=false` to skip seeding entirely. Seeding
 inserts labs whose titles are not stored yet and does not rewrite the other labs. On
 startup it also replaces the scenarios in Spotting AI-Generated Pictures with the merged
 picture questions, removes Which Picture Was Generated? if that lab is still stored, and
@@ -91,18 +95,24 @@ a separate `cssim-test` database and does not seed.
 
 ## Look and feel
 
-The landing page (`/` for visitors) and the signed-in app share one design: a plain white
-page, content on "paper" cards, and the Lexend typeface, which was designed for easy
-reading. The audience includes children and older learners, so text starts at 18px,
-buttons and answer options are at least 48px tall, and wording stays plain.
+The landing page (`/` for visitors) and the signed-in app share one handmade, printed look:
+a clean off-white page, white cards and buttons with ink outlines and hard offset shadows
+(they press in when clicked), yellow tape and a marker underline here and there. Behind
+everything sit three big see-through glass shapes in the printing primaries: a red circle, a
+yellow square and a blue triangle, each a grainy gradient speckled in a deeper shade of its
+own colour. Once signed in, the shapes and button shadows step back so the lessons come
+first. Text is Inter, starting at 17px, and wording stays plain.
 
-- **One theme for every page.** Colours, type, buttons, the header and the theme toggle
-  live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
+- **One theme for every page.** Colours, type, buttons, the header, the backdrop and the theme
+  toggle live in `css/theme.css` and `js/theme.js`. Page layouts are in `css/landing.css` and
   `css/styles.css`. Retuning the palette means editing the tokens at the top of `theme.css`.
 - **Light and dark mode.** Pages follow the operating system until someone presses the
-  toggle in the header; that choice is remembered in the browser.
-- **Green means correct, orange-red means wrong.** No other part of the UI uses those two
-  colours for decoration, so answer feedback is never ambiguous.
+  toggle in the header; that choice is remembered in the browser. Dark mode is a clean
+  neutral dark with the same shapes, dimmer.
+- **Each lesson has a printing colour** for its number stamp, and nothing else, so the lab
+  list stays calm.
+- **Right and wrong never rely on colour alone.** Feedback is green or orange-red and always
+  says in words whether the answer was right.
 - **Game previews are pictures.** The escape game previews on the landing page are still
   images rendered once from the game's real geometry, so visitors' browsers never run 3D.
 
@@ -139,6 +149,16 @@ follows light and dark mode and matches the landing page previews.
   `/api/scenarios/{id}/answer`, which never records anything against the official score.
 - **Feedback teaches.** After each answer you see what you picked, the safer answer, one line to
   remember and a "Why?" for the full explanation (`js/feedback.js`, shared with the lessons).
+
+### Sound
+
+- **Music** plays only in the escape game: two calm CC0 loops ("Mirrorshade" by James Gargette,
+  from OpenGameArt), one for the maze and one for the sentinel. Credits are in
+  `static/audio/CREDITS.md`.
+- **Sound effects** (steps, the key, barriers, right and wrong answers) are made in the browser
+  with the Web Audio API in `js/sound.js`, so there are no extra files or licences.
+- **Easy to turn off.** The speaker button in the header has a switch for each, and the same
+  switches sit next to the game. The choice is remembered on that device.
 
 ## The Unity escape run (optional)
 

@@ -34,6 +34,7 @@
   const NEAR = 0.32;
 
   const $ = (sel, root = document) => root.querySelector(sel);
+  const sound = (name) => window.Sound && window.Sound.play(name);
 
   let view = null;            // the #view-escape section
   let canvas = null;
@@ -231,11 +232,13 @@
     if (game.level === BOSS_FLOOR) {
       game.floor = null;
       game.bossHp = RULES.bossHp;
+      if (window.Sound) window.Sound.music('boss');
       say(`The sentinel guards the way out. Each right answer hits it for ${damage()}.`);
     } else {
       game.floor = buildFloor(game.level);
       game.pos = { ...game.floor.start };
       game.facing = game.floor.facing;
+      if (window.Sound) window.Sound.music('maze');
       say('Find the access key, then reach the firewall.');
     }
     render();
@@ -252,6 +255,7 @@
   function turn(by) {
     if (!ready() || !game.floor) return;
     game.facing = (game.facing + by + 4) % 4;
+    sound('turn');
     render();
   }
 
@@ -262,6 +266,7 @@
     const { x, y } = game.pos;
 
     if (wallAt(maze, x, y, d)) {
+      sound('bump');
       say('A wall. Try turning.');
       return;
     }
@@ -271,6 +276,7 @@
       const cleared = await askQuestion('barrier');
       if (cleared) {
         barriers.delete(edge);
+        sound('barrier');
         say('Barrier cleared. Keep going.');
         render();
       }
@@ -280,6 +286,7 @@
     const next = { x: x + DIRS[d][0], y: y + DIRS[d][1] };
     const { exit, key } = game.floor;
     if (next.x === exit.x && next.y === exit.y && !game.hasKey) {
+      sound('bump');
       say('The firewall holds. Find the access key first.');
       return;
     }
@@ -287,14 +294,17 @@
 
     if (next.x === key.x && next.y === key.y && !game.hasKey) {
       game.hasKey = true;
+      sound('key');
       say('You found the access key. Now head for the firewall.');
     } else if (next.x === exit.x && next.y === exit.y) {
       game.levelsCleared += 1;
       game.level += 1;
+      sound('floor');
       flash(game.level === BOSS_FLOOR ? 'Final floor' : `Floor ${game.level}`);
       startFloor();
       return;
     } else {
+      sound('step');
       say(game.hasKey ? 'Head for the firewall.' : 'Find the access key.');
     }
     render();
@@ -306,6 +316,7 @@
     if (hit) {
       game.bossHp = Math.max(0, game.bossHp - damage());
       game.bossTurn += 1;
+      sound('hit');
       if (game.bossHp === 0) {
         finish(true);
         return;
@@ -346,6 +357,7 @@
     if (game.hp > 0) return;
 
     game.lives -= 1;
+    if (game.lives > 0) sound('life');
     if (game.lives <= 0) {
       finish(false);
       return;
@@ -368,6 +380,8 @@
 
   function finish(won) {
     game.over = true;
+    sound(won ? 'win' : 'lose');
+    if (window.Sound) window.Sound.music(null);
     render();
     const end = $('#escape-end', view);
     $('#escape-end-title', view).textContent = won ? `You escaped, ${player}!` : `Out of lives, ${player}.`;
@@ -411,6 +425,8 @@
             else if (b === button) b.classList.add('is-wrong');
           });
           if (check.correct) game.score += RULES.points;
+          // The hit, barrier or life sound follows on Continue; this is just the verdict.
+          sound(check.correct ? 'correct' : 'wrong');
           const correctText = (question.options.find((o) => o.id === check.correctOptionId) || {}).text;
           window.Feedback.render($('#eq-feedback', view), {
             correct: check.correct,
@@ -435,6 +451,7 @@
 
     panel.hidden = false;
     panel.scrollTop = 0;
+    sound('question');
     const first = options.querySelector('.option');
     if (first) first.focus();
   }
@@ -821,9 +838,11 @@
     });
     document.addEventListener('keydown', onKey);
     new ResizeObserver(() => render()).observe(canvas);
-    // Recolour when the visitor switches light or dark mode.
-    new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+    // Recolour when the visitor switches light or dark mode, a frame later so the new colours
+    // have been applied before they are read.
+    const recolour = () => requestAnimationFrame(() => render());
+    new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour);
   }
 
   /** Opens the game. Keeps a run in progress if the player comes back to it. */
@@ -835,6 +854,7 @@
       $('#escape-question', view).hidden = true;
       newGame();
     } else {
+      if (window.Sound) window.Sound.music(game.level === BOSS_FLOOR ? 'boss' : 'maze');
       render();
     }
     focusControls();

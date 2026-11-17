@@ -7,12 +7,13 @@
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/game-preview.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="app">
+<div class="backdrop" aria-hidden="true"><i class="shape shape-circle"></i><i class="shape shape-square"></i><i class="shape shape-triangle"></i></div>
 
 <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -32,6 +33,23 @@
         <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span class="theme-label" id="theme-label">Dark mode</span>
       </button>
+      <div class="sound-control">
+        <button class="theme-toggle sound-button" type="button" id="sound-button" aria-haspopup="true" aria-expanded="false" aria-controls="sound-menu" aria-label="Sound settings">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="theme-label">Sound</span>
+        </button>
+        <div class="sound-menu" id="sound-menu" role="group" aria-label="Sound settings" hidden>
+          <button class="switch" type="button" role="switch" data-sound="effects">
+            <span class="switch-text"><strong>Sound effects</strong><small>Clicks and answer sounds</small></span>
+            <span class="switch-track" aria-hidden="true"></span>
+          </button>
+          <button class="switch" type="button" role="switch" data-sound="music">
+            <span class="switch-text"><strong>Music</strong><small>Plays in the escape game</small></span>
+            <span class="switch-track" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
       <div class="user-chip" id="user-chip" hidden>
         <span class="user-name" id="user-name"></span>
         <span class="role-tag" id="user-role"></span>
@@ -47,12 +65,12 @@
   <section class="view" id="view-auth">
     <div class="auth-layout">
       <div class="auth-intro">
-        <h1>Hi! Come on in.</h1>
-        <p class="lede">Sign in to pick up where you left off, or make a free account. It takes less than a minute, and your first lesson is ready when you are.</p>
+        <h1>Welcome back.</h1>
+        <p class="lede">Sign in to pick up where you left off, or make a free account. It takes less than a minute.</p>
         <a class="back-link" href="/">&larr; Back to home</a>
       </div>
 
-      <div class="auth-card lesson-2">
+      <div class="auth-card taped lesson-2">
       <div class="tabs">
         <button class="tab is-active" data-tab="login">Sign in</button>
         <button class="tab" data-tab="register">Create account</button>
@@ -67,7 +85,10 @@
         </label>
         <p class="form-error" id="login-error" role="alert" hidden></p>
         <button class="btn btn-primary" type="submit">Sign in</button>
-        <p class="hint">Demo accounts: <code>student / Student123!</code> &middot; <code>admin / Admin123!</code></p>
+        <div class="demo-login">
+          <p>Demo account: <code>student</code> / <code>Student123!</code></p>
+          <p class="demo-joke">A password printed on the sign-in page? This is not what to do <img class="emoji" src="/images/laugh.svg" alt="laughing emoji" width="22" height="22"></p>
+        </div>
       </form>
 
       <form class="form" id="register-form" hidden>
@@ -208,7 +229,7 @@
     <div class="progress-track"><div class="progress-fill" id="lab-progress"></div></div>
 
     <!-- Shown once at the start of a lab: what it covers and what to look out for. -->
-    <article class="intro-card" id="lab-intro" hidden>
+    <article class="intro-card taped" id="lab-intro" hidden>
       <h2>Before you start</h2>
       <p class="intro-text" id="intro-text"></p>
       <h3>What to look out for</h3>
@@ -218,7 +239,6 @@
     </article>
 
     <article class="scenario-card" id="scenario-card">
-      <p class="scenario-count" id="scenario-count"></p>
       <h2 id="scenario-title"></h2>
       <p class="scenario-text" id="scenario-text"></p>
       <div class="evidence" id="scenario-evidence"></div>
@@ -335,6 +355,16 @@
           <p class="hint">Each right answer hits the sentinel. A wrong one costs you 20 health.</p>
         </div>
         <p class="hint escape-keys">Keyboard: arrow keys or W A S D.</p>
+        <div class="escape-sound" role="group" aria-label="Sound">
+          <button class="switch" type="button" role="switch" data-sound="effects">
+            <span class="switch-text"><strong>Sound effects</strong><small>Clicks and answer sounds</small></span>
+            <span class="switch-track" aria-hidden="true"></span>
+          </button>
+          <button class="switch" type="button" role="switch" data-sound="music">
+            <span class="switch-text"><strong>Music</strong><small>Plays in the escape game</small></span>
+            <span class="switch-track" aria-hidden="true"></span>
+          </button>
+        </div>
       </aside>
     </div>
   </section>
@@ -388,6 +418,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="/js/tour.js" defer></script>
+<script src="/js/sound.js"></script>
 <script src="/js/feedback.js"></script>
 <script src="/js/evidence.js"></script>
 <script src="/js/escape.js"></script>

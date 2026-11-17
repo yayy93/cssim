@@ -1,0 +1,7 @@
+.git
+target
+sim-unity
+*.md
+.DS_Store
+.idea
+.vscode
