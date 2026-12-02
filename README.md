@@ -7,6 +7,13 @@ and get an immediate explanation and a score that is stored against their accoun
 Everything is simulated. The application never attacks, scans, or connects to any external
 system, and the labs contain only fictional companies, domains, and log lines.
 
+It also includes a first-person **escape game** (Unity 6, WebGL) that turns the same question
+bank into procedurally generated maze floors and a boss fight. See [The Unity escape run](#the-unity-escape-run-optional).
+
+| Maze floor | Security question barrier | Sentinel boss |
+| --- | --- | --- |
+| ![A maze corridor ending at a glowing barrier](src/main/resources/static/images/game/maze-dark.jpg) | ![A question barrier in the escape game](src/main/resources/static/images/game/question-dark.jpg) | ![The sentinel boss floor](src/main/resources/static/images/game/boss-dark.jpg) |
+
 ## This prototype
 
 **What it does (end to end).** A student can register or sign in, open a lab, work through
@@ -352,7 +359,7 @@ runtime means using the admin screen.
 | Aaron | Documented prototype scope, Windows run steps, team credits, and an AI setup failure in this README |
 | Anaya | Clarified that MongoDB must be running before app startup |
 | Sanaa | Added the future improvements / accessibility roadmap |
-| Yonas | Repository setup, core app, and collaborator access |
+| Yonas | Repository setup and core app (Spring Boot API, scoring, labs), the Unity escape game (procedural mazes, boss floor, WebGL release), adaptive difficulty, and the setup guide |
 
 Teammates should update their own row when they land a pull request.
 
